@@ -3,6 +3,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -47,7 +48,7 @@ class _SavedScreenState extends State<SavedScreen> {
         SnackBar(
           content: Text('Removed "${place.title}" from Saved'),
           action: SnackBarAction(
-            label: 'Undo',
+            label: context.tr.undo,
             textColor: AppColors.royalBlueLight,
             onPressed: () {
               final live = ctrl.photoById(place.id);
@@ -252,17 +253,15 @@ class _SavedScreenState extends State<SavedScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('YOUR LIBRARY', style: AppTypography.eyebrow(context)),
+                          Text(context.tr.savedEyebrow, style: AppTypography.eyebrow(context)),
                           const SizedBox(height: 6),
                           Text(
-                            'Saved',
+                            context.tr.savedTitle,
                             style: AppTypography.editorialDisplay(context.inkPrimary),
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            allFavorites.isEmpty
-                                ? 'Bookmark destinations you want to revisit'
-                                : '${allFavorites.length} bookmarked ${allFavorites.length == 1 ? 'place' : 'places'} ready for your next trip',
+                            context.tr.savedPlacesSubtitle(allFavorites.length),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -293,7 +292,7 @@ class _SavedScreenState extends State<SavedScreen> {
                       child: FilledButton.icon(
                         onPressed: () => _showCreateAlbumDialog(context),
                         icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('New'),
+                        label: Text(context.tr.newLabel),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -330,19 +329,19 @@ class _SavedScreenState extends State<SavedScreen> {
                 child: Row(
                   children: [
                     _SegmentButton(
-                      label: 'Places',
+                      label: context.tr.tabPlaces,
                       count: allFavorites.length,
                       selected: _segment == 0,
                       onTap: () => setState(() => _segment = 0),
                     ),
                     _SegmentButton(
-                      label: 'Albums',
+                      label: context.tr.tabAlbums,
                       count: albums.length,
                       selected: _segment == 1,
                       onTap: () => setState(() => _segment = 1),
                     ),
                     _SegmentButton(
-                      label: 'Edited',
+                      label: context.tr.tabEdited,
                       count: edited.length,
                       selected: _segment == 2,
                       onTap: () => setState(() => _segment = 2),
@@ -359,6 +358,9 @@ class _SavedScreenState extends State<SavedScreen> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: _SavedEmptyState(
+                title: context.tr.noSavedPlaces,
+                message: context.tr.noSavedPlacesMsg,
+                actionLabel: context.tr.exploreDestinations,
                 onExplore: widget.onExplore,
               ),
             )
@@ -382,7 +384,7 @@ class _SavedScreenState extends State<SavedScreen> {
                         final cat = favoriteCategories[idx];
                         final selected = activeCat == cat;
                         return ChoiceChip(
-                          label: Text(cat),
+                          label: Text(context.tr.categoryLabel(cat)),
                           selected: selected,
                           showCheckmark: false,
                           selectedColor: context.accentColor,
@@ -418,8 +420,8 @@ class _SavedScreenState extends State<SavedScreen> {
                     Expanded(
                       child: Text(
                         activeCat == 'All'
-                            ? 'Bookmarked Places'
-                            : 'Saved · $activeCat',
+                            ? context.tr.bookmarkedPlaces
+                            : '${context.tr.savedTitle} · ${context.tr.categoryLabel(activeCat)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleLarge,
@@ -431,7 +433,7 @@ class _SavedScreenState extends State<SavedScreen> {
                         ctrl,
                         allFavorites,
                       ),
-                      child: const Text('Clear all'),
+                      child: Text(context.tr.clearAll),
                     ),
                   ],
                 ),
@@ -684,7 +686,7 @@ class _SavedPlaceCard extends StatelessWidget {
                               customBorder: const CircleBorder(),
                               onTap: onUnsave,
                               child: Tooltip(
-                                message: 'Remove bookmark',
+                                message: context.tr.removeBookmark,
                                 child: Padding(
                                   padding: const EdgeInsets.all(7),
                                   child: Icon(
@@ -749,7 +751,7 @@ class _SavedPlaceCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'View',
+                            context.tr.view,
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,

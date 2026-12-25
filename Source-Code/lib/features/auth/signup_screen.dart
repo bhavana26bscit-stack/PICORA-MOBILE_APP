@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/picora_logo.dart';
@@ -66,34 +67,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String? _validateName(String? value) {
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Full name is required';
-    if (trimmed.length < 2) return 'Enter at least 2 characters';
+    if (trimmed.isEmpty) return context.tr.errNameRequired;
+    if (trimmed.length < 2) return context.tr.errNameShort;
     return null;
   }
 
   String? _validateEmail(String? value) {
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Email address is required';
-    if (!_emailRegex.hasMatch(trimmed)) {
-      return 'Enter a valid email address (e.g. name@domain.com)';
-    }
+    if (trimmed.isEmpty) return context.tr.errEmailRequired;
+    if (!_emailRegex.hasMatch(trimmed)) return context.tr.errEmailInvalid;
     return null;
   }
 
   String? _validatePassword(String? value) {
     final raw = value ?? '';
-    if (raw.isEmpty) return 'Password is required';
-    if (raw.length < 8) return 'Password must be at least 8 characters';
+    if (raw.isEmpty) return context.tr.errPasswordRequired;
+    if (raw.length < 8) return context.tr.errPasswordShort;
     if (!_hasLetterRegex.hasMatch(raw) || !_hasDigitRegex.hasMatch(raw)) {
-      return 'Include at least one letter and one number';
+      return context.tr.errPasswordComplexity;
     }
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
     final raw = value ?? '';
-    if (raw.isEmpty) return 'Please confirm your password';
-    if (raw != _passwordCtrl.text) return 'Passwords do not match';
+    if (raw.isEmpty) return context.tr.errConfirmRequired;
+    if (raw != _passwordCtrl.text) return context.tr.errPasswordsMismatch;
     return null;
   }
 
@@ -328,7 +327,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            'Account Created!',
+            context.tr.accountCreated,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 26,
@@ -414,9 +413,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   shadowColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
-                label: const Text(
-                  'Enter Picora',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                label: Text(
+                  context.tr.enterPicora,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -441,7 +440,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: TextButton.icon(
             onPressed: widget.onBackToLogin,
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Back to Log In'),
+            label: Text(context.tr.backToLogin),
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             ),
@@ -455,7 +454,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const PicoraLogo(size: 64),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Create your account',
+                context.tr.createYourAccount,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 27,
@@ -466,7 +465,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Join Picora and start curating your private photo journal.',
+                context.tr.signupSubtitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
@@ -478,14 +477,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _StepDot(active: true, label: 'Details'),
+            _StepDot(active: true, label: context.tr.stepDetails),
             Container(
               width: 28,
               height: 1.5,
               margin: const EdgeInsets.symmetric(horizontal: 8),
               color: context.hairlineColor,
             ),
-            _StepDot(active: false, label: 'Confirm'),
+            _StepDot(active: false, label: context.tr.stepConfirm),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -567,7 +566,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       autofillHints: const [AutofillHints.name],
                       onChanged: (_) => _clearErrors(),
                       decoration: InputDecoration(
-                        labelText: 'Full name',
+                        labelText: context.tr.fullName,
                         hintText: 'Elena Vance',
                         prefixIcon: Icon(
                           Icons.person_outline_rounded,
@@ -587,7 +586,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       autofillHints: const [AutofillHints.email],
                       onChanged: (_) => _clearErrors(),
                       decoration: InputDecoration(
-                        labelText: 'Email address',
+                        labelText: context.tr.emailAddress,
                         hintText: 'you@example.com',
                         prefixIcon: Icon(
                           Icons.mail_outline_rounded,
@@ -606,7 +605,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       onChanged: (_) => setState(() => _bannerError = null),
                       decoration: InputDecoration(
-                        labelText: 'Password',
+                        labelText: context.tr.password,
                         hintText: '8+ chars with letter & number',
                         prefixIcon: Icon(
                           Icons.lock_outline_rounded,
@@ -711,7 +710,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       onChanged: (_) => _clearErrors(),
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
-                        labelText: 'Confirm password',
+                        labelText: context.tr.confirmPassword,
                         hintText: 'Re-enter your password',
                         prefixIcon: Icon(
                           Icons.verified_user_outlined,
@@ -814,7 +813,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       Padding(
                         padding: const EdgeInsets.only(left: 32, top: 4),
                         child: Text(
-                          'You must accept the terms to create an account',
+                          context.tr.errTermsRequired,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -847,9 +846,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Create Account',
-                                style: TextStyle(
+                            : Text(
+                                context.tr.createAccountBtn,
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -868,12 +867,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              'Already have an account?',
+              context.tr.alreadyHaveAccount,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             TextButton(
               onPressed: widget.onBackToLogin,
-              child: const Text('Log In'),
+              child: Text(context.tr.logIn),
             ),
           ],
         ),

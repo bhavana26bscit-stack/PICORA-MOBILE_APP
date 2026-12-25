@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/picora_logo.dart';
@@ -66,27 +67,27 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _validateName(String? value) {
     if (!_isSignUp) return null;
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Full name is required';
-    if (trimmed.length < 2) return 'Enter at least 2 characters';
+    if (trimmed.isEmpty) return context.tr.errNameRequired;
+    if (trimmed.length < 2) return context.tr.errNameShort;
     return null;
   }
 
   String? _validateEmail(String? value) {
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Email address is required';
+    if (trimmed.isEmpty) return context.tr.errEmailRequired;
     if (!_emailRegex.hasMatch(trimmed)) {
-      return 'Enter a valid email address (e.g. name@domain.com)';
+      return context.tr.errEmailInvalid;
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
     final raw = value ?? '';
-    if (raw.isEmpty) return 'Password is required';
-    if (raw.length < 8) return 'Password must be at least 8 characters';
+    if (raw.isEmpty) return context.tr.errPasswordRequired;
+    if (raw.length < 8) return context.tr.errPasswordShort;
     if (_isSignUp &&
         (!_hasLetterRegex.hasMatch(raw) || !_hasDigitRegex.hasMatch(raw))) {
-      return 'Include at least one letter and one number';
+      return context.tr.errPasswordComplexity;
     }
     return null;
   }
@@ -130,8 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!valid) {
       HapticFeedback.lightImpact();
       setState(() {
-        _bannerError =
-            'Please fix the highlighted fields before continuing.';
+        _bannerError = context.tr.errFixFields;
       });
       return;
     }
@@ -188,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            const Expanded(child: Text('Forgot password')),
+            Expanded(child: Text(context.tr.forgotPasswordTitle)),
           ],
         ),
         content: Form(
@@ -198,7 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Enter the email linked to your account and we will send a password reset link.',
+                context.tr.forgotPasswordBody,
                 style: Theme.of(ctx).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -207,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 autofocus: true,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                  labelText: 'Email address',
+                  labelText: context.tr.emailAddress,
                   hintText: 'you@example.com',
                   prefixIcon: Icon(
                     Icons.mail_outline_rounded,
@@ -223,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.tr.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -241,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               );
             },
-            child: const Text('Send reset link'),
+            child: Text(context.tr.sendResetLink),
           ),
         ],
       ),
@@ -296,8 +296,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: AppSpacing.md),
                             Text(
                               _isSignUp
-                                  ? 'Create your account'
-                                  : 'Welcome back',
+                                  ? context.tr.createYourAccount
+                                  : context.tr.welcomeBack,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 28,
@@ -309,8 +309,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 6),
                             Text(
                               _isSignUp
-                                  ? 'Start curating your private gallery in seconds.'
-                                  : 'Log in to access your Picora visual journal.',
+                                  ? context.tr.signupSubtitle
+                                  : context.tr.loginSubtitle,
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
@@ -350,12 +350,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                     child: Row(
                                       children: [
                                         _AuthModeTab(
-                                          label: 'Log In',
+                                          label: context.tr.logIn,
                                           selected: !_isSignUp,
                                           onTap: () => _switchMode(false),
                                         ),
                                         _AuthModeTab(
-                                          label: 'Sign Up',
+                                          label: context.tr.signUp,
                                           selected: _isSignUp,
                                           onTap: () => _switchMode(true),
                                         ),
@@ -460,7 +460,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     autofillHints: const [AutofillHints.email],
                                     onChanged: (_) => _clearBannerError(),
                                     decoration: InputDecoration(
-                                      labelText: 'Email address',
+                                      labelText: context.tr.emailAddress,
                                       hintText: 'you@example.com',
                                       prefixIcon: Icon(
                                         Icons.mail_outline_rounded,
@@ -484,7 +484,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     onChanged: (_) => _clearBannerError(),
                                     onFieldSubmitted: (_) => _submit(),
                                     decoration: InputDecoration(
-                                      labelText: 'Password',
+                                      labelText: context.tr.password,
                                       hintText: _isSignUp
                                           ? '8+ chars with letters & numbers'
                                           : 'Enter your password',
@@ -538,7 +538,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             () => _rememberMe = !_rememberMe,
                                           ),
                                           child: Text(
-                                            'Remember me',
+                                            context.tr.rememberMe,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: Theme.of(context)
@@ -560,7 +560,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               vertical: 4,
                                             ),
                                           ),
-                                          child: const Text('Forgot password?'),
+                                          child: Text(context.tr.forgotPassword),
                                         ),
                                     ],
                                   ),
@@ -597,8 +597,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                             )
                                           : Text(
                                               _isSignUp
-                                                  ? 'Create Account'
-                                                  : 'Log In',
+                                                  ? context.tr.createAccountBtn
+                                                  : context.tr.logIn,
                                               style: const TextStyle(
                                                 fontSize: 15,
                                                 fontWeight: FontWeight.w700,
@@ -615,9 +615,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                         Icons.auto_awesome_rounded,
                                         size: 15,
                                       ),
-                                      label: const Text(
-                                        'Fill demo account',
-                                        style: TextStyle(fontSize: 12.5),
+                                      label: Text(
+                                        context.tr.fillDemoAccount,
+                                        style: const TextStyle(fontSize: 12.5),
                                       ),
                                     ),
                                   ),
@@ -630,7 +630,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           horizontal: AppSpacing.sm,
                                         ),
                                         child: Text(
-                                          'OR CONTINUE WITH',
+                                          context.tr.orContinueWith,
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
@@ -710,12 +710,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
-                                    'Don\'t have an account?',
+                                    context.tr.dontHaveAccount,
                                     style: Theme.of(context).textTheme.bodyMedium,
                                   ),
                                   TextButton(
                                     onPressed: widget.onOpenSignUp,
-                                    child: const Text('Sign Up'),
+                                    child: Text(context.tr.signUp),
                                   ),
                                 ],
                               ),

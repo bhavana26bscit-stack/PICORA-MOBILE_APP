@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -78,10 +79,10 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
           'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
       };
 
-  String _styleLabel(_MapStyle style) => switch (style) {
-        _MapStyle.clean => 'Clean',
-        _MapStyle.street => 'Street',
-        _MapStyle.dark => 'Dark',
+  String _styleLabel(BuildContext context, _MapStyle style) => switch (style) {
+        _MapStyle.clean => context.tr.mapClean,
+        _MapStyle.street => context.tr.mapStreet,
+        _MapStyle.dark => context.tr.mapDark,
       };
 
   ({double lat, double lng, String city}) _coordsFor(PhotoItem photo) {
@@ -307,10 +308,10 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('PHOTO ATLAS', style: AppTypography.eyebrow(context)),
+                        Text(context.tr.mapEyebrow, style: AppTypography.eyebrow(context)),
                         const SizedBox(height: 4),
                         Text(
-                          'Map',
+                          context.tr.mapTitle,
                           style: AppTypography.editorialDisplay(context.inkPrimary),
                         ),
                       ],
@@ -337,7 +338,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${clusterList.length} places',
+                          context.tr.placesCount(clusterList.length),
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                 color: context.inkPrimary,
                               ),
@@ -506,7 +507,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    _styleLabel(style),
+                                    _styleLabel(context, style),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w700,
@@ -550,13 +551,13 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                             children: [
                               _MapIconBtn(
                                 icon: Icons.add_rounded,
-                                tooltip: 'Zoom in',
+                                tooltip: context.tr.zoomIn,
                                 onTap: _zoomIn,
                               ),
                               const Divider(height: 1),
                               _MapIconBtn(
                                 icon: Icons.remove_rounded,
-                                tooltip: 'Zoom out',
+                                tooltip: context.tr.zoomOut,
                                 onTap: _zoomOut,
                               ),
                             ],
@@ -566,7 +567,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                             children: [
                               _MapIconBtn(
                                 icon: Icons.fit_screen_rounded,
-                                tooltip: 'Show all destinations',
+                                tooltip: context.tr.showAllDestinations,
                                 onTap: () => _fitAllMarkers(clusterList),
                               ),
                             ],
@@ -579,7 +580,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                 icon: _locating
                                     ? Icons.hourglass_top_rounded
                                     : Icons.my_location_rounded,
-                                tooltip: 'Current location',
+                                tooltip: context.tr.currentLocation,
                                 color: _currentLocation != null
                                     ? Colors.white
                                     : context.accentColor,
@@ -790,7 +791,7 @@ class _DestinationDetailSheet extends StatelessWidget {
                 onPressed: () => onOpenPlace(primary),
                 iconAlignment: IconAlignment.end,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 15),
-                label: const Text('Details'),
+                label: Text(context.tr.details),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,

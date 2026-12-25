@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -86,6 +87,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   @override
   Widget build(BuildContext context) {
     final ctrl = context.watch<PicoraController>();
+    final tr = context.tr;
     final results = _filteredAndSorted(ctrl);
     final activeExtraCount =
         (ctrl.activeMoodFilter != null ? 1 : 0) +
@@ -114,15 +116,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('EXPLORE ARCHIVE', style: AppTypography.eyebrow(context)),
+                    Text(tr.exploreEyebrow, style: AppTypography.eyebrow(context)),
                     const SizedBox(height: 6),
                     Text(
-                      'Explore',
+                      tr.exploreTitle,
                       style: AppTypography.editorialDisplay(context.inkPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Discover inspiring destinations, hidden lanes, and light notes.',
+                      tr.exploreSubtitle,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -145,7 +147,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               onSubmitted: ctrl.commitRecentSearch,
                               textInputAction: TextInputAction.search,
                               decoration: InputDecoration(
-                                hintText: 'Search destinations, cities, moods…',
+                                hintText: tr.exploreSearchHint,
                                 prefixIcon: Icon(
                                   Icons.search_rounded,
                                   color: context.accentColor,
@@ -278,7 +280,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       size: 16,
                       color: selected ? Colors.white : context.accentColor,
                     ),
-                    label: Text(cat),
+                    label: Text(tr.categoryLabel(cat)),
                     selected: selected,
                     showCheckmark: false,
                     labelStyle: TextStyle(
@@ -326,7 +328,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Color Tone',
+                            tr.colorTone,
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -365,7 +367,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
                           Text(
-                            'Mood & Light',
+                            tr.moodAndLight,
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -418,7 +420,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Trending:',
+                    tr.trending,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: context.inkMuted,
                         ),
@@ -452,8 +454,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 Expanded(
                   child: Text(
                     hasAnyFilter
-                        ? '${results.length} destinations found'
-                        : 'Destinations & Places',
+                        ? tr.destinationsFound(results.length)
+                        : tr.destinationsAndPlaces,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -462,15 +464,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 if (hasAnyFilter)
                   TextButton(
                     onPressed: () => _resetAll(ctrl),
-                    child: const Text('Clear'),
+                    child: Text(tr.clear),
                   ),
                 PopupMenuButton<String>(
                   initialValue: _sortBy,
                   onSelected: (v) => setState(() => _sortBy = v),
-                  itemBuilder: (ctx) => const [
-                    PopupMenuItem(value: 'Top Rated', child: Text('Top Rated')),
-                    PopupMenuItem(value: 'Newest', child: Text('Newest')),
-                    PopupMenuItem(value: 'A–Z', child: Text('Name (A–Z)')),
+                  itemBuilder: (ctx) => [
+                    PopupMenuItem(value: 'Top Rated', child: Text(tr.sortTopRated)),
+                    PopupMenuItem(value: 'Newest', child: Text(tr.sortNewest)),
+                    PopupMenuItem(value: 'A–Z', child: Text(tr.sortName)),
                   ],
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -513,10 +515,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             hasScrollBody: false,
             child: EmptyState(
               icon: Icons.travel_explore_rounded,
-              title: 'No matching destinations',
-              message:
-                  'Try another search term or clear your category, mood, and tone filters.',
-              actionLabel: 'Reset filters',
+              title: tr.noMatchingDestinations,
+              message: tr.exploreSubtitle,
+              actionLabel: tr.resetFilters,
               onAction: () => _resetAll(ctrl),
             ),
           )
@@ -786,7 +787,7 @@ class _DestinationCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Details',
+                              context.tr.details,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,

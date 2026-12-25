@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -452,22 +453,22 @@ class PlaceDetailScreen extends StatelessWidget {
                     children: [
                       _InfoTile(
                         icon: Icons.calendar_today_outlined,
-                        label: 'BEST TIME',
+                        label: context.tr.bestTime,
                         value: meta.bestTime,
                       ),
                       _InfoTile(
                         icon: Icons.schedule_rounded,
-                        label: 'IDEAL STAY',
+                        label: context.tr.idealStay,
                         value: meta.idealStay,
                       ),
                       _InfoTile(
                         icon: Icons.wb_twilight_rounded,
-                        label: 'LIGHT WINDOW',
+                        label: context.tr.lightWindow,
                         value: meta.lightWindow,
                       ),
                       _InfoTile(
                         icon: Icons.auto_awesome_outlined,
-                        label: 'ATMOSPHERE',
+                        label: context.tr.atmosphere,
                         value: meta.vibe,
                       ),
                     ],
@@ -475,7 +476,7 @@ class PlaceDetailScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl),
                   // About section
                   Text(
-                    'About this Place',
+                    context.tr.aboutThisPlace,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -486,7 +487,7 @@ class PlaceDetailScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   // Highlights
                   Text(
-                    'Highlights',
+                    context.tr.highlights,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -564,7 +565,7 @@ class PlaceDetailScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Photography Tip & Gear',
+                                    context.tr.photoTipAndGear,
                                     style: Theme.of(context).textTheme.titleSmall,
                                   ),
                                   Text(
@@ -618,7 +619,7 @@ class PlaceDetailScreen extends StatelessWidget {
                             initialIndex: 0,
                           ),
                           icon: const Icon(Icons.fullscreen_rounded, size: 19),
-                          label: const Text('Full Photo'),
+                          label: Text(context.tr.fullPhoto),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -637,7 +638,7 @@ class PlaceDetailScreen extends StatelessWidget {
                             ),
                             onPressed: () => AppRouter.openStudio(context, photo.id),
                             icon: const Icon(Icons.tune_rounded, size: 18),
-                            label: const Text('Edit Studio'),
+                            label: Text(context.tr.editStudio),
                           ),
                         ),
                       ),
@@ -646,7 +647,7 @@ class PlaceDetailScreen extends StatelessWidget {
                   if (related.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xl),
                     Text(
-                      'More Places to Explore',
+                      context.tr.morePlacesToExplore,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: AppSpacing.sm),

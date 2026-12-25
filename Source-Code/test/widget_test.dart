@@ -465,16 +465,38 @@ void main() {
       expect(ctrl.currentAccount!.name, 'Sofia Reyes');
       expect(find.text('Sofia Reyes'), findsWidgets);
 
-      // Select Language from searchable bottom sheet
+      // Select Tamil from the Language Preferences selector
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -680));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('All 10 languages'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'தமிழ்'));
       await tester.pumpAndSettle();
-      expect(find.text('Select Language'), findsOneWidget);
-      await tester.tap(find.text('Italiano'));
+      expect(ctrl.languageCode, 'ta');
+      expect(find.text('TA'), findsOneWidget);
+      expect(find.text('முகப்பு'), findsOneWidget);
+      expect(find.text('ஆராய்க'), findsOneWidget);
+      expect(find.text('வரைபடம்'), findsOneWidget);
+      expect(find.text('சேமித்தவை'), findsWidgets);
+      expect(find.text('சுயவிவரம்'), findsWidgets);
+
+      // Switch to Hindi and verify translated labels & navigation
+      await tester.tap(find.widgetWithText(ChoiceChip, 'हिन्दी'));
       await tester.pumpAndSettle();
-      expect(ctrl.languageCode, 'it');
-      expect(find.text('IT'), findsOneWidget);
+      expect(ctrl.languageCode, 'hi');
+      expect(find.text('HI'), findsOneWidget);
+      expect(find.text('होम'), findsOneWidget);
+      expect(find.text('खोजें'), findsOneWidget);
+      expect(find.text('मैप'), findsOneWidget);
+      expect(find.text('सहेजे गए'), findsWidgets);
+      expect(find.text('प्रोफ़ाइल'), findsWidgets);
+
+      // Switch back to English via the modal Language sheet
+      await tester.tap(find.text('HI'));
+      await tester.pumpAndSettle();
+      expect(find.text('भाषा चुनें'), findsOneWidget);
+      await tester.tap(find.text('English').last);
+      await tester.pumpAndSettle();
+      expect(ctrl.languageCode, 'en');
+      expect(find.text('EN'), findsOneWidget);
 
       // Toggle notification setting inside Account Settings
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -480));
@@ -492,7 +514,8 @@ void main() {
 
       // Logout opens confirmation dialog and returns to Login screen
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -1000));
-      await tester.pump(const Duration(seconds: 5));
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+          .clearSnackBars();
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Log Out'));
       await tester.pumpAndSettle();

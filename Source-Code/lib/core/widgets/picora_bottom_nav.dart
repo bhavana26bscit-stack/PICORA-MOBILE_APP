@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../localization/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'picora_nav_icons.dart';
@@ -27,6 +28,14 @@ class PicoraBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tr = context.tr;
+    final labels = [
+      tr.navHome,
+      tr.navExplore,
+      tr.navMap,
+      tr.navSaved,
+      tr.navProfile,
+    ];
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final bg = context.isDark
         ? AppColors.darkSurface.withValues(alpha: 0.96)
@@ -57,7 +66,7 @@ class PicoraBottomNav extends StatelessWidget {
                 final tab = _tabs[index];
                 return _NavItem(
                   iconType: tab.iconType,
-                  label: tab.label,
+                  label: labels[index],
                   selected: currentIndex == index,
                   onTap: () => onSelect(index),
                 );

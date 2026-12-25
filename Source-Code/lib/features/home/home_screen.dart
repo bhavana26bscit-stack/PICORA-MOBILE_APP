@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/picora_logo.dart';
 import '../../core/widgets/picora_motion.dart';
@@ -46,7 +46,8 @@ class HomeScreen extends StatelessWidget {
     final featured = ctrl.featuredPhotos;
     final allPhotos = ctrl.activePhotos;
     final recommended = ctrl.homeFilteredPhotos;
-    final greeting = Formatters.greetingForHour(DateTime.now().hour);
+    final tr = context.tr;
+    final greeting = tr.greetingForHour(DateTime.now().hour);
     final firstName = ctrl.profile.name.split(' ').first;
 
     // Curate unique-location popular places with distinct real photographs.
@@ -90,7 +91,7 @@ class HomeScreen extends StatelessWidget {
                   const Spacer(),
                   _HeaderIconButton(
                     icon: Icons.add_rounded,
-                    tooltip: 'Add photo',
+                    tooltip: tr.addPhoto,
                     highlight: true,
                     onTap: () => showImportPhotoSheet(context),
                   ),
@@ -169,9 +170,9 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    const Text(
-                      'Your visual journal',
-                      style: TextStyle(
+                    Text(
+                      tr.homeHeroTitle,
+                      style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.65,
@@ -180,7 +181,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Discover inspiring destinations, quiet streets, and curated stories.',
+                      tr.homeHeroSubtitle,
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.4,
@@ -209,12 +210,12 @@ class HomeScreen extends StatelessWidget {
                               color: AppColors.royalBlue,
                             ),
                             const SizedBox(width: 10),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Search destinations, places, stories…',
+                                tr.homeSearchHint,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.lightInkSecondary,
@@ -256,14 +257,14 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
                     AppSpacing.pageGutter,
                     0,
                     AppSpacing.pageGutter,
                     AppSpacing.sm,
                   ),
-                  child: _SectionHeader(title: 'Categories'),
+                  child: _SectionHeader(title: tr.categories),
                 ),
                 SizedBox(
                   height: 42,
@@ -286,7 +287,7 @@ class HomeScreen extends StatelessWidget {
                           size: 16,
                           color: selected ? Colors.white : context.accentColor,
                         ),
-                        label: Text(cat),
+                        label: Text(tr.categoryLabel(cat)),
                         selected: selected,
                         showCheckmark: false,
                         labelStyle: TextStyle(
@@ -321,8 +322,8 @@ class HomeScreen extends StatelessWidget {
                 AppSpacing.sm,
               ),
               child: _SectionHeader(
-                title: 'Featured Destinations',
-                actionLabel: 'Explore',
+                title: tr.featuredDestinations,
+                actionLabel: tr.navExplore,
                 onAction: onOpenSearch,
               ),
             ),
@@ -352,8 +353,8 @@ class HomeScreen extends StatelessWidget {
                 AppSpacing.sm,
               ),
               child: _SectionHeader(
-                title: 'Popular Places',
-                actionLabel: 'View Map',
+                title: tr.popularPlaces,
+                actionLabel: tr.viewMap,
                 onAction: onOpenMap ?? onOpenSearch,
               ),
             ),
@@ -387,8 +388,8 @@ class HomeScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ctrl.activeCategory == 'All'
-                        ? 'Recommended for You'
-                        : '${ctrl.activeCategory} Picks',
+                        ? tr.recommendedForYou
+                        : tr.categoryLabel(ctrl.activeCategory),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -405,7 +406,7 @@ class HomeScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
                   ),
                   child: Text(
-                    '${recommended.length} curated',
+                    tr.curatedCount(recommended.length),
                     style: AppTypography.exifMono(
                       context.accentColor,
                       fontSize: 10.5,

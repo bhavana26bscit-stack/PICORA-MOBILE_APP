@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/picora_logo.dart';
 
@@ -209,7 +209,7 @@ class _SplashScreenState extends State<SplashScreen>
                     FadeTransition(
                       opacity: _taglineOpacity,
                       child: Text(
-                        AppConstants.appTagline,
+                        context.tr.tagline,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14.5,
@@ -258,7 +258,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            'TAP ANYWHERE TO CONTINUE',
+                            context.tr.tapToContinue,
                             style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w600,

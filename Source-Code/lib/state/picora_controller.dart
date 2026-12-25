@@ -50,7 +50,8 @@ class PicoraController extends ChangeNotifier {
     _themeMode = ThemeMode.values[modeIdx.clamp(0, ThemeMode.values.length - 1)];
     _compactGrid = _storage.loadCompactGrid();
     _onboardingDone = _storage.loadOnboardingDone();
-    _languageCode = _storage.loadLanguageCode();
+    final savedLang = _storage.loadLanguageCode();
+    _languageCode = const ['en', 'ta', 'hi'].contains(savedLang) ? savedLang : 'en';
     _notificationsEnabled = _storage.loadNotificationsEnabled();
     _autoSaveExif = _storage.loadAutoSaveExif();
     _wifiOnlyBackup = _storage.loadWifiOnlyBackup();
@@ -422,9 +423,10 @@ class PicoraController extends ChangeNotifier {
   }
 
   void setLanguageCode(String code) {
-    if (_languageCode == code) return;
-    _languageCode = code;
-    _storage.saveLanguageCode(code);
+    final normalized = const ['en', 'ta', 'hi'].contains(code) ? code : 'en';
+    if (_languageCode == normalized) return;
+    _languageCode = normalized;
+    _storage.saveLanguageCode(normalized);
     notifyListeners();
   }
 
