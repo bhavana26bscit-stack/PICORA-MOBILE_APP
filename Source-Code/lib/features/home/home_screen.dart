@@ -89,6 +89,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  _NotificationBellButton(
+                    unreadCount: ctrl.unreadNotificationCount,
+                    tooltip: tr.notificationsTitle,
+                    onTap: () => AppRouter.openNotifications(context),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
                   _HeaderIconButton(
                     icon: Icons.add_rounded,
                     tooltip: tr.addPhoto,
@@ -508,6 +514,88 @@ class _SectionHeader extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _NotificationBellButton extends StatelessWidget {
+  const _NotificationBellButton({
+    required this.unreadCount,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final int unreadCount;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: AppSpacing.cardShadow(context),
+        ),
+        child: Material(
+          color: context.surfaceColor,
+          shape: CircleBorder(side: BorderSide(color: context.hairlineColor)),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    unreadCount > 0
+                        ? Icons.notifications_active_outlined
+                        : Icons.notifications_none_rounded,
+                    size: 19,
+                    color: unreadCount > 0
+                        ? context.accentColor
+                        : context.inkPrimary,
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      right: 6,
+                      top: 6,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 14,
+                          minHeight: 14,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.royalBlue,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: context.surfaceColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            unreadCount > 9 ? '9+' : '$unreadCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w800,
+                              height: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -505,6 +505,52 @@ class AppLocalizations {
         'gear' => _pick('Camera', 'கேமரா', 'कैमरा'),
         _ => _pick('Match', 'பொருத்தம்', 'मेल'),
       };
+
+  // --- Notifications ---
+  String get notificationsTitle =>
+      _pick('Notifications', 'அறிவிப்புகள்', 'सूचनाएं');
+  String get notificationsEyebrow =>
+      _pick('ACTIVITY & UPDATES', 'செயல்பாடு & புதுப்பிப்புகள்', 'गतिविधि और अपडेट');
+  String unreadCountLabel(int n) => n == 0
+      ? _pick('All caught up', 'அனைத்தும் படிக்கப்பட்டன', 'सभी पढ़ लिए गए')
+      : _pick('$n unread', '$n படிக்காதவை', '$n अपठित');
+  String get markAllRead =>
+      _pick('Mark all read', 'அனைத்தும் படி', 'सभी पढ़ा चिह्नित करें');
+  String get clearNotificationsTitle =>
+      _pick('Clear all notifications?', 'அனைத்து அறிவிப்புகளையும் நீக்கவா?', 'सभी सूचनाएं हटाएं?');
+  String get clearNotificationsBody => _pick(
+        'This removes all current updates from your inbox. You can still receive new updates when actions happen.',
+        'இது தற்போதைய அனைத்து அறிவிப்புகளையும் நீக்கும். புதிய செயல்களுக்கு மீண்டும் அறிவிப்புகள் வரும்.',
+        'यह आपके इनबॉक्स से सभी वर्तमान अपडेट हटा देगा। नए कार्य होने पर फिर से अपडेट मिलेंगे।',
+      );
+  String get ntfFilterAll => _pick('All', 'அனைத்தும்', 'सभी');
+  String get ntfFilterUnread => _pick('Unread', 'படிக்காதவை', 'अपठित');
+  String get ntfFilterPlaces => _pick('Places', 'இடங்கள்', 'स्थान');
+  String get ntfFilterAccount => _pick('Account', 'கணக்கு', 'खाता');
+  String get ntfToday => _pick('Today', 'இன்று', 'आज');
+  String get ntfEarlier => _pick('Earlier', 'முந்தையவை', 'पहले के');
+  String get ntfEmptyTitle =>
+      _pick('You\'re all caught up', 'புதிய அறிவிப்புகள் இல்லை', 'कोई नई सूचना नहीं');
+  String get ntfEmptyMsg => _pick(
+        'Updates about featured destinations, saved places, collections, and account security will appear here.',
+        'சிறப்பு இடங்கள், சேமித்தவை, ஆல்பங்கள் மற்றும் கணக்குப் பாதுகாப்பு குறித்த அறிவிப்புகள் இங்கே தோன்றும்.',
+        'प्रमुख स्थानों, सहेजे गए आइटम, एल्बम और खाता सुरक्षा से जुड़े अपडेट यहां दिखाई देंगे।',
+      );
+  String get ntfNoUnreadTitle =>
+      _pick('No unread updates', 'படிக்காத அறிவிப்புகள் இல்லை', 'कोई अपठित अपडेट नहीं');
+  String get ntfNoUnreadMsg => _pick(
+        'Everything in your inbox has been reviewed.',
+        'அனைத்து அறிவிப்புகளும் ஏற்கனவே படிக்கப்பட்டுள்ளன.',
+        'आपके इनबॉक्स की सभी सूचनाएं पढ़ी जा चुकी हैं।',
+      );
+  String get ntfRemovedMsg =>
+      _pick('Notification removed', 'அறிவிப்பு நீக்கப்பட்டது', 'सूचना हटाई गई');
+  String get ntfClearedMsg =>
+      _pick('All notifications cleared', 'அனைத்து அறிவிப்புகளும் நீக்கப்பட்டன', 'सभी सूचनाएं हटा दी गईं');
+  String get ntfAllReadMsg =>
+      _pick('Marked all notifications as read', 'அனைத்தும் படித்ததாகக் குறிக்கப்பட்டது', 'सभी सूचनाएं पढ़ी गई चिह्नित');
+  String get viewNotifications =>
+      _pick('View notifications', 'அறிவிப்புகளைக் காண்க', 'सूचनाएं देखें');
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

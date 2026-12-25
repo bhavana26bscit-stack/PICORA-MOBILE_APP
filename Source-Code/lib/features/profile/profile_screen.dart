@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -1219,6 +1220,45 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             title: Text(tr.notifications),
                             subtitle: Text(tr.notificationsSub),
+                          ),
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: const _SheetIcon(
+                              icon: Icons.mark_email_unread_outlined,
+                            ),
+                            title: Text(tr.viewNotifications),
+                            subtitle: Text(
+                              tr.unreadCountLabel(ctrl.unreadNotificationCount),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (ctrl.unreadNotificationCount > 0)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.accentColor,
+                                      borderRadius: BorderRadius.circular(
+                                        AppSpacing.pillRadius,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${ctrl.unreadNotificationCount}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.chevron_right_rounded),
+                              ],
+                            ),
+                            onTap: () => AppRouter.openNotifications(context),
                           ),
                           const Divider(height: 1),
                           SwitchListTile(

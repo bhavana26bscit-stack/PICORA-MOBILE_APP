@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/album_collection.dart';
+import '../models/app_notification.dart';
 import '../models/auth_account.dart';
 import '../models/photo_item.dart';
 import '../models/user_profile.dart';
@@ -30,6 +31,7 @@ class PicoraStorage {
   static const _kAutoSaveExif = 'picora_auto_save_exif_v1';
   static const _kWifiOnlyBackup = 'picora_wifi_only_backup_v1';
   static const _kRecentSearches = 'picora_recent_searches_v1';
+  static const _kNotificationsList = 'picora_notifications_list_v1';
 
   static Future<PicoraStorage> create() async {
     final prefs = await SharedPreferences.getInstance();
@@ -184,5 +186,23 @@ class PicoraStorage {
   Future<void> saveFavoriteIds(Set<String> ids, {String? accountId}) async {
     final key = accountId != null ? '$_kFavoritesPrefix$accountId' : _kFavoriteIds;
     await _prefs.setStringList(key, ids.toList());
+  }
+
+  List<AppNotification>? loadNotifications() {
+    final raw = _prefs.getString(_kNotificationsList);
+    if (raw == null) return null;
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map((e) => AppNotification.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveNotifications(List<AppNotification> items) async {
+    final encoded = jsonEncode(items.map((n) => n.toJson()).toList());
+    await _prefs.setString(_kNotificationsList, encoded);
   }
 }

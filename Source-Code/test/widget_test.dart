@@ -761,5 +761,80 @@ void main() {
       expect(find.text('About this Place'), findsOneWidget);
       expect(find.text('Photography Tip & Gear'), findsOneWidget);
     });
+
+    test('notifications persist read, delete, undo, and clear states', () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await PicoraStorage.create();
+      final ctrl = PicoraController(storage: storage);
+
+      final initialUnread = ctrl.unreadNotificationCount;
+      expect(initialUnread, greaterThan(0));
+
+      final firstUnread = ctrl.notifications.firstWhere((n) => !n.isRead);
+      ctrl.markNotificationRead(firstUnread.id);
+      expect(ctrl.unreadNotificationCount, initialUnread - 1);
+
+      // Restart preserves read state
+      final restarted = PicoraController(storage: storage);
+      expect(restarted.unreadNotificationCount, initialUnread - 1);
+
+      // Remove and restore
+      final removed = restarted.removeNotification(firstUnread.id);
+      expect(removed, isNotNull);
+      expect(restarted.notifications.any((n) => n.id == firstUnread.id), isFalse);
+      restarted.restoreNotification(removed!);
+      expect(restarted.notifications.any((n) => n.id == firstUnread.id), isTrue);
+
+      // Mark all read persists
+      restarted.markAllNotificationsRead();
+      expect(restarted.unreadNotificationCount, 0);
+      final afterAllRead = PicoraController(storage: storage);
+      expect(afterAllRead.unreadNotificationCount, 0);
+
+      // Clear all persists empty inbox
+      afterAllRead.clearAllNotifications();
+      expect(afterAllRead.notifications, isEmpty);
+      final afterClear = PicoraController(storage: storage);
+      expect(afterClear.notifications, isEmpty);
+    });
+
+    testWidgets('notifications center opens from Home, marks read, and clears all',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      // Open Notifications Center from Home header bell button
+      await tester.tap(find.byTooltip('Notifications'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ACTIVITY & UPDATES'), findsOneWidget);
+      expect(find.text('Featured Destination: Oia, Santorini'), findsOneWidget);
+      expect(ctrl.unreadNotificationCount, greaterThan(0));
+
+      // Mark all as read
+      await tester.tap(find.text('Mark all read'));
+      await tester.pumpAndSettle();
+      expect(ctrl.unreadNotificationCount, 0);
+      expect(find.text('All caught up'), findsOneWidget);
+
+      // Clear all notifications via confirmation dialog
+      await tester.tap(find.text('Clear all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear all notifications?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Clear all'));
+      await tester.pumpAndSettle();
+
+      expect(ctrl.notifications, isEmpty);
+      expect(find.text('You\'re all caught up'), findsOneWidget);
+    });
   });
 }

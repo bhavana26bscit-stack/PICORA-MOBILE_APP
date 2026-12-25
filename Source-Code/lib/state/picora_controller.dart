@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/models/album_collection.dart';
+import '../data/models/app_notification.dart';
 import '../data/models/auth_account.dart';
 import '../data/models/photo_edit_params.dart';
 import '../data/models/photo_item.dart';
@@ -23,6 +24,7 @@ class PicoraController extends ChangeNotifier {
   AuthAccount? _currentAccount;
   List<PhotoItem> _photos = [];
   List<AlbumCollection> _albums = [];
+  List<AppNotification> _notifications = [];
   Set<String> _favoriteIds = {};
   UserProfile _profile = const UserProfile();
   ThemeMode _themeMode = ThemeMode.system;
@@ -43,6 +45,8 @@ class PicoraController extends ChangeNotifier {
   void _hydrate() {
     _photos = _storage.loadPhotos() ?? SampleGalleryData.initialPhotos();
     _albums = _storage.loadAlbums() ?? SampleGalleryData.initialAlbums();
+    _notifications =
+        _storage.loadNotifications() ?? AppNotification.initialSeed();
     _currentAccount = _auth.restoreSession();
     _hydrateFavoritesForAccount(_currentAccount);
     _profile = _currentAccount != null
@@ -73,6 +77,14 @@ class PicoraController extends ChangeNotifier {
   bool get autoSaveExif => _autoSaveExif;
   bool get wifiOnlyBackup => _wifiOnlyBackup;
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
+  List<AppNotification> get notifications {
+    final sorted = [..._notifications]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return sorted;
+  }
+
+  int get unreadNotificationCount =>
+      _notifications.where((n) => !n.isRead).length;
   String get activeCategory => _activeCategory;
   String get searchQuery => _searchQuery;
   String? get activeMoodFilter => _activeMoodFilter;
@@ -643,4 +655,69 @@ class PicoraController extends ChangeNotifier {
 
   void _persistPhotos() => _storage.savePhotos(_photos);
   void _persistAlbums() => _storage.saveAlbums(_albums);
+  void _persistNotifications() => _storage.saveNotifications(_notifications);
+
+  // --- Notifications ---
+  void addNotification({
+    required String title,
+    required String body,
+    NotificationCategory category = NotificationCategory.system,
+    String? relatedPhotoId,
+    String? actionLabel,
+  }) {
+    if (!_notificationsEnabled) return;
+    final item = AppNotification(
+      id: 'ntf-${_uuid.v4().substring(0, 8)}',
+      title: title,
+      body: body,
+      createdAt: DateTime.now(),
+      category: category,
+      isRead: false,
+      relatedPhotoId: relatedPhotoId,
+      actionLabel: actionLabel,
+    );
+    _notifications = [item, ..._notifications].take(30).toList();
+    _persistNotifications();
+    notifyListeners();
+  }
+
+  void markNotificationRead(String notificationId) {
+    final idx = _notifications.indexWhere((n) => n.id == notificationId);
+    if (idx == -1 || _notifications[idx].isRead) return;
+    _notifications[idx] = _notifications[idx].copyWith(isRead: true);
+    _persistNotifications();
+    notifyListeners();
+  }
+
+  void markAllNotificationsRead() {
+    if (unreadNotificationCount == 0) return;
+    _notifications =
+        _notifications.map((n) => n.copyWith(isRead: true)).toList();
+    _persistNotifications();
+    notifyListeners();
+  }
+
+  AppNotification? removeNotification(String notificationId) {
+    final idx = _notifications.indexWhere((n) => n.id == notificationId);
+    if (idx == -1) return null;
+    final removed = _notifications.removeAt(idx);
+    _persistNotifications();
+    notifyListeners();
+    return removed;
+  }
+
+  void restoreNotification(AppNotification notification) {
+    if (_notifications.any((n) => n.id == notification.id)) return;
+    _notifications = [notification, ..._notifications]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _persistNotifications();
+    notifyListeners();
+  }
+
+  void clearAllNotifications() {
+    if (_notifications.isEmpty) return;
+    _notifications = [];
+    _persistNotifications();
+    notifyListeners();
+  }
 }
