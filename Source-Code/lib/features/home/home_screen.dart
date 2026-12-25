@@ -5,14 +5,17 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/picora_motion.dart';
 import '../../state/picora_controller.dart';
 import 'widgets/featured_carousel.dart';
 import 'widgets/photo_masonry_card.dart';
 
-/// Main editorial home feed with greeting, featured showcase, categories, and masonry grid.
+/// Modern blue-and-white home feed with soft ambient header, quick stats card,
+/// featured showcase carousel, animated category pills, and staggered photo cards.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpenSearch});
 
@@ -35,35 +38,40 @@ class HomeScreen extends StatelessWidget {
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageGutter,
+                AppSpacing.md,
+                AppSpacing.pageGutter,
+                AppSpacing.xs,
+              ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
-                    width: 28,
-                    height: 28,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      color: context.accentColor,
-                      borderRadius: BorderRadius.circular(9),
+                      gradient: AppColors.brandGradient,
+                      borderRadius: BorderRadius.circular(11),
+                      boxShadow: AppSpacing.accentGlow(alpha: 0.25),
                     ),
                     child: Center(
                       child: Container(
-                        width: 11,
-                        height: 11,
+                        width: 12,
+                        height: 12,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                          border: Border.all(color: Colors.white, width: 2.2),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 10),
                   Text(
-                    'picora',
+                    'Picora',
                     style: TextStyle(
-                      fontFamily: 'Georgia',
-                      fontSize: 22,
-                      letterSpacing: 0.2,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
                       color: context.inkPrimary,
                     ),
                   ),
@@ -71,11 +79,11 @@ class HomeScreen extends StatelessWidget {
                   _HeaderIconButton(
                     icon: ctrl.compactGrid
                         ? Icons.view_agenda_outlined
-                        : Icons.dashboard_outlined,
-                    tooltip: ctrl.compactGrid ? 'Editorial view' : 'Compact grid',
+                        : Icons.grid_view_rounded,
+                    tooltip: ctrl.compactGrid ? 'Card view' : 'Compact grid',
                     onTap: () => ctrl.setCompactGrid(!ctrl.compactGrid),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xs),
                   _HeaderIconButton(
                     icon: Icons.search_rounded,
                     tooltip: 'Search library',
@@ -87,70 +95,129 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$greeting, $firstName'.toUpperCase(),
-                  style: AppTypography.eyebrow(context),
+          child: FadeSlideIn(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageGutter,
+                AppSpacing.md,
+                AppSpacing.pageGutter,
+                AppSpacing.lg,
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  gradient: context.isDark
+                      ? const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF13274A), Color(0xFF0E1D36)],
+                        )
+                      : const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF1A56DB), Color(0xFF0E3AA8)],
+                        ),
+                  borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
+                  boxShadow: AppSpacing.accentGlow(alpha: context.isDark ? 0.18 : 0.28),
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Your visual journal',
-                        style: AppTypography.editorialDisplay(context.inkPrimary)
-                            .copyWith(fontSize: 29),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.pillRadius),
+                          ),
+                          child: Text(
+                            '$greeting, $firstName'.toUpperCase(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Colors.white70,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    const Text(
+                      'Your visual journal',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.6,
+                        color: Colors.white,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.surfaceMutedColor,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: context.hairlineColor),
-                      ),
-                      child: Text(
-                        '${ctrl.activePhotos.length} frames',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: context.inkSecondary,
-                            ),
-                      ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        _BannerMetric(
+                          value: '${ctrl.activePhotos.length}',
+                          label: 'Frames',
+                        ),
+                        _BannerDivider(),
+                        _BannerMetric(
+                          value: '${ctrl.favoritePhotos.length}',
+                          label: 'Favorites',
+                        ),
+                        _BannerDivider(),
+                        _BannerMetric(
+                          value: '${ctrl.albums.length}',
+                          label: 'Albums',
+                        ),
+                        _BannerDivider(),
+                        _BannerMetric(
+                          value: '${ctrl.editedPhotos.length}',
+                          label: 'Edited',
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
         if (featured.isNotEmpty)
           SliverToBoxAdapter(
-            child: FeaturedCarousel(
-              photos: featured,
-              onPhotoTap: (index) => AppRouter.openPhotoDetail(
-                context,
-                photoIds: featured.map((p) => p.id).toList(),
-                initialIndex: index,
+            child: FadeSlideIn(
+              delay: const Duration(milliseconds: 90),
+              child: FeaturedCarousel(
+                photos: featured,
+                onPhotoTap: (index) => AppRouter.openPhotoDetail(
+                  context,
+                  photoIds: featured.map((p) => p.id).toList(),
+                  initialIndex: index,
+                ),
               ),
             ),
           ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 22, 0, 14),
+            padding: const EdgeInsets.fromLTRB(0, AppSpacing.xl, 0, AppSpacing.md),
             child: SizedBox(
-              height: 38,
+              height: 40,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
                 itemCount: AppConstants.photoCategories.length,
-                separatorBuilder: (ctx, i) => const SizedBox(width: 8),
+                separatorBuilder: (ctx, i) => const SizedBox(width: AppSpacing.xs),
                 itemBuilder: (context, index) {
                   final cat = AppConstants.photoCategories[index];
                   final selected = ctrl.activeCategory == cat;
@@ -161,12 +228,13 @@ class HomeScreen extends StatelessWidget {
                     labelStyle: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: selected ? context.canvasColor : context.inkSecondary,
+                      color: selected ? Colors.white : context.inkSecondary,
                     ),
-                    selectedColor: context.inkPrimary,
+                    selectedColor: context.accentColor,
                     backgroundColor: context.surfaceColor,
                     side: BorderSide(
-                      color: selected ? context.inkPrimary : context.hairlineColor,
+                      color:
+                          selected ? context.accentColor : context.hairlineColor,
                     ),
                     onSelected: (_) => ctrl.setCategory(cat),
                   );
@@ -177,7 +245,12 @@ class HomeScreen extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageGutter,
+              AppSpacing.xxs,
+              AppSpacing.pageGutter,
+              AppSpacing.sm,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -190,10 +263,20 @@ class HomeScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '${photos.length} shown',
-                  style: Theme.of(context).textTheme.bodySmall,
+                const SizedBox(width: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: context.accentSoftColor,
+                    borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                  ),
+                  child: Text(
+                    '${photos.length} shown',
+                    style: AppTypography.exifMono(
+                      context.accentColor,
+                      fontSize: 10.5,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -213,23 +296,32 @@ class HomeScreen extends StatelessWidget {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 110),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageGutter,
+              AppSpacing.xxs,
+              AppSpacing.pageGutter,
+              AppSpacing.bottomNavInset,
+            ),
             sliver: SliverMasonryGrid.count(
               crossAxisCount: ctrl.compactGrid ? 3 : 2,
-              mainAxisSpacing: ctrl.compactGrid ? 8 : 18,
-              crossAxisSpacing: ctrl.compactGrid ? 8 : 14,
+              mainAxisSpacing: ctrl.compactGrid ? 10 : AppSpacing.md,
+              crossAxisSpacing: ctrl.compactGrid ? 10 : 14,
               childCount: photos.length,
               itemBuilder: (context, index) {
                 final photo = photos[index];
-                return PhotoMasonryCard(
-                  photo: photo,
-                  compact: ctrl.compactGrid,
-                  onTap: () => AppRouter.openPhotoDetail(
-                    context,
-                    photoIds: photos.map((p) => p.id).toList(),
-                    initialIndex: index,
+                return FadeSlideIn(
+                  delay: Duration(milliseconds: 50 + (index.clamp(0, 5) * 45)),
+                  offsetY: 14,
+                  child: PhotoMasonryCard(
+                    photo: photo,
+                    compact: ctrl.compactGrid,
+                    onTap: () => AppRouter.openPhotoDetail(
+                      context,
+                      photoIds: photos.map((p) => p.id).toList(),
+                      initialIndex: index,
+                    ),
+                    onFavoriteTap: () => ctrl.toggleFavorite(photo.id),
                   ),
-                  onFavoriteTap: () => ctrl.toggleFavorite(photo.id),
                 );
               },
             ),
@@ -254,19 +346,72 @@ class _HeaderIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: context.surfaceColor,
-        shape: CircleBorder(side: BorderSide(color: context.hairlineColor)),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 38,
-            height: 38,
-            child: Icon(icon, size: 19, color: context.inkPrimary),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: AppSpacing.cardShadow(context),
+        ),
+        child: Material(
+          color: context.surfaceColor,
+          shape: CircleBorder(side: BorderSide(color: context.hairlineColor)),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(icon, size: 19, color: context.inkPrimary),
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BannerMetric extends StatelessWidget {
+  const _BannerMetric({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.74),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BannerDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 26,
+      margin: const EdgeInsets.only(right: 12),
+      color: Colors.white.withValues(alpha: 0.2),
     );
   }
 }

@@ -82,10 +82,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.black.withValues(alpha: 0.35),
-                          Colors.black.withValues(alpha: 0.12),
-                          Colors.black.withValues(alpha: 0.72),
-                          const Color(0xFF0D0D0C),
+                          AppColors.navyShadow.withValues(alpha: 0.42),
+                          AppColors.navyShadow.withValues(alpha: 0.14),
+                          AppColors.navyShadow.withValues(alpha: 0.78),
+                          AppColors.darkCanvas,
                         ],
                         stops: const [0.0, 0.32, 0.72, 1.0],
                       ),
@@ -108,9 +108,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const Text(
                         'picora',
                         style: TextStyle(
-                          fontFamily: 'Georgia',
-                          fontSize: 21,
-                          letterSpacing: 0.4,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
                           color: Colors.white,
                         ),
                       ),
@@ -137,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           _slides[_page].eyebrow,
                           style: const TextStyle(
-                            color: AppColors.terracottaLight,
+                            color: Color(0xFF7CB2FF),
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.8,
@@ -174,7 +174,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             height: 7,
                             decoration: BoxDecoration(
                               color: active
-                                  ? AppColors.terracottaLight
+                                  ? AppColors.royalBlueLight
                                   : Colors.white.withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(999),
                             ),
@@ -186,7 +186,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         onPressed: _next,
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: AppColors.darkCanvas,
+                          foregroundColor: AppColors.royalBlueDeep,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
                             vertical: 15,
@@ -222,8 +222,8 @@ class _BrandMark extends StatelessWidget {
       width: 28,
       height: 28,
       decoration: BoxDecoration(
-        color: AppColors.terracottaLight,
-        borderRadius: BorderRadius.circular(9),
+        gradient: AppColors.brandGradient,
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Center(
         child: Container(

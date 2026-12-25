@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/photo_image.dart';
@@ -223,8 +224,9 @@ class AlbumDetailScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: context.surfaceColor,
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                               border: Border.all(color: context.hairlineColor),
+                              boxShadow: AppSpacing.cardShadow(context),
                             ),
                             child: Row(
                               children: [

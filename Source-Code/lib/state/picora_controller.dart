@@ -221,7 +221,7 @@ class PicoraController extends ChangeNotifier {
     String? assetPath,
     String? imageBase64,
     double aspectRatio = 0.8,
-    int toneHex = 0xFFC85A32,
+    int toneHex = 0xFF1A56DB,
     PhotoExif? exif,
   }) {
     final item = PhotoItem(

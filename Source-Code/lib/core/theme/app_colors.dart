@@ -1,50 +1,58 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Semantic color tokens for Picora's Gallery Ivory (light) and Darkroom Obsidian (dark) themes.
+/// Semantic color tokens for Picora's Pure White & Royal Sapphire theme (light + dark).
 abstract final class AppColors {
-  // Brand accents
-  static const Color terracotta = Color(0xFFC85A32);
-  static const Color terracottaLight = Color(0xFFE07348);
-  static const Color terracottaSoft = Color(0xFFF6E6DF);
-  static const Color terracottaSoftDark = Color(0xFF33201A);
+  // Brand sapphire & cerulean blues
+  static const Color royalBlue = Color(0xFF1A56DB);
+  static const Color royalBlueDeep = Color(0xFF0E3AA8);
+  static const Color royalBlueLight = Color(0xFF4F8BFF);
+  static const Color skyAccent = Color(0xFF0EA5E9);
 
-  static const Color forest = Color(0xFF2E5B4F);
-  static const Color forestLight = Color(0xFF569080);
+  static const Color blueSoft = Color(0xFFEBF2FF);
+  static const Color blueSoftDark = Color(0xFF142A52);
+  static const Color navyShadow = Color(0xFF0C234A);
 
-  static const Color amber = Color(0xFFD1933A);
-  static const Color slate = Color(0xFF4A6678);
-  static const Color crimson = Color(0xFFB83A3A);
+  static const Color tealBadge = Color(0xFF0B7285);
+  static const Color amber = Color(0xFFD97706);
+  static const Color crimson = Color(0xFFDC2626);
 
-  // Light palette — Gallery Ivory
-  static const Color lightCanvas = Color(0xFFFAF9F6);
+  // Light palette — Porcelain White & Glacier Mist
+  static const Color lightCanvas = Color(0xFFF6F8FC);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceMuted = Color(0xFFF2F0EA);
-  static const Color lightBorder = Color(0xFFE8E4DC);
-  static const Color lightInk = Color(0xFF141413);
-  static const Color lightInkSecondary = Color(0xFF6B6862);
-  static const Color lightInkMuted = Color(0xFF9A968E);
+  static const Color lightSurfaceMuted = Color(0xFFEDF2FA);
+  static const Color lightBorder = Color(0xFFE2E9F4);
+  static const Color lightInk = Color(0xFF0C1B33);
+  static const Color lightInkSecondary = Color(0xFF4E607D);
+  static const Color lightInkMuted = Color(0xFF8494AD);
 
-  // Dark palette — Darkroom Obsidian
-  static const Color darkCanvas = Color(0xFF0D0D0C);
-  static const Color darkSurface = Color(0xFF171715);
-  static const Color darkSurfaceMuted = Color(0xFF22221F);
-  static const Color darkBorder = Color(0xFF2B2B27);
-  static const Color darkInk = Color(0xFFF5F3EE);
-  static const Color darkInkSecondary = Color(0xFFA09C94);
-  static const Color darkInkMuted = Color(0xFF6E6B64);
+  // Dark palette — Midnight Sapphire
+  static const Color darkCanvas = Color(0xFF081120);
+  static const Color darkSurface = Color(0xFF101D33);
+  static const Color darkSurfaceMuted = Color(0xFF172742);
+  static const Color darkBorder = Color(0xFF1F3354);
+  static const Color darkInk = Color(0xFFF4F7FC);
+  static const Color darkInkSecondary = Color(0xFF99ACC9);
+  static const Color darkInkMuted = Color(0xFF617595);
 
-  // Mood / tone swatches used in Discover
+  // Signature brand gradient
+  static const LinearGradient brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [royalBlue, royalBlueDeep],
+  );
+
+  // Curated blue-anchored palette for albums & Discover tone filters
   static const List<Color> tonePalette = [
-    Color(0xFFC85A32), // Warm Terracotta
-    Color(0xFFD1933A), // Golden Hour
-    Color(0xFF2E5B4F), // Pine Forest
+    Color(0xFF1A56DB), // Royal Sapphire
+    Color(0xFF0EA5E9), // Cerulean Sky
+    Color(0xFF0E3AA8), // Deep Cobalt
+    Color(0xFF0B7285), // Ocean Teal
     Color(0xFF4A6678), // Coastal Slate
-    Color(0xFF7D6B5D), // Warm Linen
-    Color(0xFF1E1E1D), // Film Noir
+    Color(0xFF0C1B33), // Midnight Ink
   ];
 }
 
-/// Extension for convenient theme-aware color lookups on BuildContext.
+/// Extension for concise theme-aware color lookups on BuildContext.
 extension PicoraColorsX on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
   Color get canvasColor => isDark ? AppColors.darkCanvas : AppColors.lightCanvas;
@@ -56,7 +64,7 @@ extension PicoraColorsX on BuildContext {
   Color get inkSecondary =>
       isDark ? AppColors.darkInkSecondary : AppColors.lightInkSecondary;
   Color get inkMuted => isDark ? AppColors.darkInkMuted : AppColors.lightInkMuted;
-  Color get accentColor => isDark ? AppColors.terracottaLight : AppColors.terracotta;
+  Color get accentColor => isDark ? AppColors.royalBlueLight : AppColors.royalBlue;
   Color get accentSoftColor =>
-      isDark ? AppColors.terracottaSoftDark : AppColors.terracottaSoft;
+      isDark ? AppColors.blueSoftDark : AppColors.blueSoft;
 }

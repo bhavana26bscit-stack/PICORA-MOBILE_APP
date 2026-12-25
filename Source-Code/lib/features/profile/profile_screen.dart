@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/picora_motion.dart';
 import '../../state/picora_controller.dart';
 
 /// Creator Profile, archive stats, theme switcher, display preferences, and data controls.
@@ -101,8 +103,14 @@ class ProfileScreen extends StatelessWidget {
         SliverToBoxAdapter(
           child: SafeArea(
             bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            child: FadeSlideIn(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.pageGutter,
+                  AppSpacing.lg,
+                  AppSpacing.pageGutter,
+                  AppSpacing.md,
+                ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -124,117 +132,130 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Container(
-                        width: 72,
-                        height: 72,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              context.accentColor,
-                              AppColors.forest,
-                            ],
-                          ),
-                          border: Border.all(
-                            color: context.hairlineColor,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            profile.initials,
-                            style: const TextStyle(
-                              fontFamily: 'Georgia',
-                              fontSize: 26,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: context.surfaceColor,
+                      borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
+                      border: Border.all(color: context.hairlineColor),
+                      boxShadow: AppSpacing.cardShadow(context),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Text(
-                              profile.name,
-                              style: AppTypography.editorialHeadline(
-                                context.inkPrimary,
+                            Container(
+                              width: 72,
+                              height: 72,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: AppColors.brandGradient,
+                                boxShadow: AppSpacing.accentGlow(alpha: 0.25),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  profile.initials,
+                                  style: const TextStyle(
+                                    fontSize: 25,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              profile.handle,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: context.accentColor,
-                                    fontWeight: FontWeight.w600,
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    profile.name,
+                                    style: AppTypography.editorialHeadline(
+                                      context.inkPrimary,
+                                    ),
                                   ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Icon(Icons.location_on_outlined,
-                                    size: 13, color: context.inkMuted),
-                                const SizedBox(width: 3),
-                                Text(
-                                  profile.location,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    profile.handle,
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          color: context.accentColor,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      Icon(Icons.location_on_outlined,
+                                          size: 13, color: context.inkMuted),
+                                      const SizedBox(width: 3),
+                                      Expanded(
+                                        child: Text(
+                                          profile.location,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context).textTheme.bodySmall,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  if (profile.bio.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      profile.bio,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  ],
-                  if (profile.primaryCamera.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.surfaceMutedColor,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: context.hairlineColor),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.camera_outlined,
-                              size: 14, color: context.inkSecondary),
-                          const SizedBox(width: 6),
+                        if (profile.bio.isNotEmpty) ...[
+                          const SizedBox(height: 16),
                           Text(
-                            profile.primaryCamera,
-                            style: AppTypography.exifMono(
-                              context.inkSecondary,
-                              fontSize: 11,
+                            profile.bio,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
+                        if (profile.primaryCamera.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.accentSoftColor,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.pillRadius),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.camera_outlined,
+                                    size: 14, color: context.accentColor),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    profile.primaryCamera,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.exifMono(
+                                      context.accentColor,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                  const SizedBox(height: 22),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   // Stats strip
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
                       color: context.surfaceColor,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                       border: Border.all(color: context.hairlineColor),
+                      boxShadow: AppSpacing.cardShadow(context),
                     ),
                     child: Row(
                       children: [
@@ -333,13 +354,14 @@ class ProfileScreen extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.forest.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(999),
+                              color: context.accentSoftColor,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.pillRadius),
                             ),
-                            child: const Text(
+                            child: Text(
                               'ACTIVE',
                               style: TextStyle(
-                                color: AppColors.forest,
+                                color: context.accentColor,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.7,
@@ -384,9 +406,10 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 110),
+                  const SizedBox(height: AppSpacing.bottomNavInset),
                 ],
               ),
+            ),
             ),
           ),
         ),
@@ -447,11 +470,9 @@ class _ThemeOption extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? context.surfaceColor : Colors.transparent,
+            color: selected ? context.accentColor : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
-            border: selected
-                ? Border.all(color: context.hairlineColor)
-                : Border.all(color: Colors.transparent),
+            boxShadow: selected ? AppSpacing.accentGlow(alpha: 0.22) : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -459,7 +480,7 @@ class _ThemeOption extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? context.accentColor : context.inkSecondary,
+                color: selected ? Colors.white : context.inkSecondary,
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -470,7 +491,7 @@ class _ThemeOption extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? context.inkPrimary : context.inkSecondary,
+                    color: selected ? Colors.white : context.inkSecondary,
                   ),
                 ),
               ),

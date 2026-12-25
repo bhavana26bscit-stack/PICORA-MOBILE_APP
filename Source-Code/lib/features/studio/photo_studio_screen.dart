@@ -142,7 +142,7 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
             child: FilledButton(
               onPressed: _save,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.terracottaLight,
+                backgroundColor: AppColors.royalBlueLight,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               ),
@@ -308,7 +308,7 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: active
-                            ? AppColors.terracottaLight
+                            ? AppColors.royalBlueLight
                             : AppColors.darkBorder,
                         width: active ? 2.4 : 1,
                       ),
@@ -332,7 +332,7 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
                     fontSize: 11.5,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                     color: active
-                        ? AppColors.terracottaLight
+                        ? AppColors.royalBlueLight
                         : AppColors.darkInkSecondary,
                   ),
                 ),
@@ -365,7 +365,7 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
                 displayPct > 0 ? '+$displayPct' : '$displayPct',
                 style: const TextStyle(
                   fontFamily: 'monospace',
-                  color: AppColors.terracottaLight,
+                  color: AppColors.royalBlueLight,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -399,7 +399,7 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
                   ),
                   selected: active,
                   showCheckmark: false,
-                  selectedColor: AppColors.terracottaLight,
+                  selectedColor: AppColors.royalBlueLight,
                   backgroundColor: AppColors.darkSurfaceMuted,
                   labelStyle: TextStyle(
                     fontSize: 12,
@@ -407,7 +407,7 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
                   ),
                   side: BorderSide(
                     color: active
-                        ? AppColors.terracottaLight
+                        ? AppColors.royalBlueLight
                         : AppColors.darkBorder,
                   ),
                   onSelected: (_) => setState(() => _activeSliderIdx = idx),
@@ -438,12 +438,12 @@ class _PhotoStudioScreenState extends State<PhotoStudioScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.terracottaLight
+                    ? AppColors.royalBlueLight
                     : AppColors.darkSurfaceMuted,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: active
-                      ? AppColors.terracottaLight
+                      ? AppColors.royalBlueLight
                       : AppColors.darkBorder,
                 ),
               ),
@@ -478,7 +478,7 @@ class _StudioTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.terracottaLight : AppColors.darkInkMuted;
+    final color = selected ? AppColors.royalBlueLight : AppColors.darkInkMuted;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),

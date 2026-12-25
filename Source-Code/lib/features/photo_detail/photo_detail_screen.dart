@@ -357,7 +357,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
         content: Text('Moved "${photo.title}" to Recently Deleted'),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: AppColors.terracottaLight,
+          textColor: AppColors.royalBlueLight,
           onPressed: () => ctrl.restoreFromTrash(photo.id),
         ),
       ),
@@ -549,7 +549,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                                   : Icons.favorite_border_rounded,
                               label: 'Favorite',
                               color: active.isFavorite
-                                  ? const Color(0xFFFF6B57)
+                                  ? AppColors.royalBlueLight
                                   : Colors.white,
                               onTap: () {
                                 HapticFeedback.lightImpact();

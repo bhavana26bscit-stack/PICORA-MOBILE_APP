@@ -2,25 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Typography scale pairing crisp sans-serif UI copy with editorial serif headings.
+/// Typography scale pairing crisp modern sans-serif copy with refined display headings.
 abstract final class AppTypography {
-  static const String _serifFamily = 'Georgia';
-
   static TextStyle editorialDisplay(Color color) => TextStyle(
-        fontFamily: _serifFamily,
-        fontSize: 32,
-        height: 1.12,
-        fontWeight: FontWeight.w400,
-        letterSpacing: -0.6,
+        fontSize: 30,
+        height: 1.14,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.9,
         color: color,
       );
 
   static TextStyle editorialHeadline(Color color) => TextStyle(
-        fontFamily: _serifFamily,
-        fontSize: 24,
-        height: 1.18,
-        fontWeight: FontWeight.w400,
-        letterSpacing: -0.35,
+        fontSize: 22,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.55,
         color: color,
       );
 
@@ -36,41 +32,42 @@ abstract final class AppTypography {
         displayLarge: editorialDisplay(primary),
         headlineLarge: TextStyle(
           fontSize: 28,
-          height: 1.16,
+          height: 1.15,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.7,
+          letterSpacing: -0.8,
           color: primary,
         ),
         headlineMedium: TextStyle(
           fontSize: 22,
           height: 1.2,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.45,
+          letterSpacing: -0.5,
           color: primary,
         ),
         titleLarge: TextStyle(
           fontSize: 18,
           height: 1.25,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.35,
           color: primary,
         ),
         titleMedium: TextStyle(
           fontSize: 15.5,
           height: 1.3,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.15,
+          letterSpacing: -0.2,
           color: primary,
         ),
         titleSmall: TextStyle(
           fontSize: 13.5,
           height: 1.3,
           fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
           color: primary,
         ),
         bodyLarge: TextStyle(
           fontSize: 15,
-          height: 1.48,
+          height: 1.5,
           fontWeight: FontWeight.w400,
           color: primary,
         ),
@@ -89,19 +86,19 @@ abstract final class AppTypography {
         labelLarge: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.1,
+          letterSpacing: 0.05,
           color: primary,
         ),
         labelMedium: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.2,
+          letterSpacing: 0.15,
           color: secondary,
         ),
         labelSmall: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
+          letterSpacing: 0.45,
           color: secondary,
         ),
       );
@@ -109,7 +106,7 @@ abstract final class AppTypography {
   static TextStyle eyebrow(BuildContext context) => TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w700,
-        letterSpacing: 1.35,
+        letterSpacing: 1.4,
         color: context.accentColor,
       );
 }

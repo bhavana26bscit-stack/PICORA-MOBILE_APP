@@ -5,7 +5,7 @@ class AlbumCollection {
     required this.title,
     required this.subtitle,
     required this.createdAt,
-    this.accentHex = 0xFFC85A32,
+    this.accentHex = 0xFF1A56DB,
     this.isPinned = false,
   });
 
@@ -47,7 +47,7 @@ class AlbumCollection {
         subtitle: json['subtitle'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
             DateTime.now(),
-        accentHex: json['accentHex'] as int? ?? 0xFFC85A32,
+        accentHex: json['accentHex'] as int? ?? 0xFF1A56DB,
         isPinned: json['isPinned'] as bool? ?? false,
       );
 }

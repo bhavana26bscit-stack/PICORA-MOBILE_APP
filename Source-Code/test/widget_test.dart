@@ -51,7 +51,7 @@ void main() {
       final album = ctrl.createAlbum(
         title: 'Winter Light',
         subtitle: 'Crisp December shadows',
-        accentHex: 0xFFC85A32,
+        accentHex: 0xFF1A56DB,
       );
       ctrl.togglePhotoInAlbum(first.id, album.id);
       expect(ctrl.photosInAlbum(album.id).any((p) => p.id == first.id), isTrue);
@@ -119,15 +119,15 @@ void main() {
         matching: find.byIcon(Icons.search_rounded),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Discover'), findsOneWidget);
+      expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
         matching: find.byIcon(Icons.photo_library_outlined),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('Albums'), findsOneWidget);
-      expect(find.text('Favorites'), findsOneWidget);
+      expect(find.text('LIBRARY'), findsOneWidget);
+      expect(find.text('Favorites'), findsWidgets);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
