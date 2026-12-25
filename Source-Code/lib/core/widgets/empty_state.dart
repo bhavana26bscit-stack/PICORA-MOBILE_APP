@@ -74,3 +74,29 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
+
+/// Friendly fallback card rendered by ErrorWidget.builder or unrecoverable UI errors.
+class PicoraErrorFallback extends StatelessWidget {
+  const PicoraErrorFallback({
+    super.key,
+    this.title = 'Something went wrong',
+    this.message =
+        'We hit an unexpected snag while displaying this view. Please try again.',
+    this.onRetry,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return EmptyState(
+      icon: Icons.error_outline_rounded,
+      title: title,
+      message: message,
+      actionLabel: onRetry != null ? 'Try again' : null,
+      onAction: onRetry,
+    );
+  }
+}

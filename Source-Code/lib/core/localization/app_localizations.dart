@@ -609,6 +609,62 @@ class AppLocalizations {
         'இயல்புநிலை பிகோரா தொகுப்பு மீட்டமைக்கப்பட்டது',
         'डिफ़ॉल्ट पिकोरा लाइब्रेरी पुनर्स्थापित हो गई',
       );
+  String get offlineMapBanner => _pick(
+        'Offline — map tiles could not load',
+        'இணைய இணைப்பு இல்லை — வரைபடம் ஏற்ற முடியவில்லை',
+        'ऑफ़लाइन — मैप टाइलें लोड नहीं हो सकीं',
+      );
+  String get retryLabel => _pick('Retry', 'மீண்டும் முயற்சி', 'पुनः प्रयास');
+  String get locationDisabledInSettings => _pick(
+        'Location services are turned off in Settings.',
+        'அமைப்புகளில் இருப்பிட சேவை முடக்கப்பட்டுள்ளது.',
+        'सेटिंग्स में लोकेशन सेवा बंद है।',
+      );
+  String get locationGpsOff => _pick(
+        'Turn on GPS to find your current location.',
+        'உங்கள் இருப்பிடத்தை அறிய GPS ஐ இயக்கவும்.',
+        'अपना स्थान जानने के लिए GPS चालू करें।',
+      );
+  String get locationPermissionDenied => _pick(
+        'Location permission was denied.',
+        'இருப்பிட அனுமதி மறுக்கப்பட்டது.',
+        'लोकेशन अनुमति अस्वीकार कर दी गई।',
+      );
+  String get locationPermissionPermanent => _pick(
+        'Enable location permission in system settings.',
+        'கணினி அமைப்புகளில் இருப்பிட அனுமதியை இயக்கவும்.',
+        'सिस्टम सेटिंग्स में लोकेशन अनुमति चालू करें।',
+      );
+  String get locationUnavailable => _pick(
+        'Unable to reach GPS right now. Please try again.',
+        'தற்போது GPS இருப்பிடத்தை பெற முடியவில்லை.',
+        'अभी GPS स्थान प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।',
+      );
+  String get enterCollectionName => _pick(
+        'Please enter a collection name.',
+        'தொகுப்பின் பெயரை உள்ளிடவும்.',
+        'कृपया संग्रह का नाम दर्ज करें।',
+      );
+  String get collectionNameTooShort => _pick(
+        'Collection name must be at least 2 characters.',
+        'பெயர் குறைந்தது 2 எழுத்துகள் இருக்க வேண்டும்.',
+        'संग्रह का नाम कम से कम 2 अक्षर का होना चाहिए।',
+      );
+  String get photoImportFailed => _pick(
+        'Could not open that photo. Please check permissions and try again.',
+        'அந்தப் புகைப்படத்தைத் திறக்க முடியவில்லை. அனுமதியைச் சரிபார்க்கவும்.',
+        'वह फ़ोटो खुल नहीं सकी। कृपया अनुमति जांचकर पुनः प्रयास करें।',
+      );
+  String get mapEmptyTitle => _pick(
+        'No destinations pinned yet',
+        'இன்னும் இடங்கள் சேர்க்கப்படவில்லை',
+        'अभी कोई स्थान पिन नहीं है',
+      );
+  String get mapEmptyMessage => _pick(
+        'Add a photograph with a location to see it on your interactive atlas.',
+        'வரைபடத்தில் பார்க்க இருப்பிடத்துடன் ஒரு புகைப்படத்தைச் சேர்க்கவும்.',
+        'अपने मैप पर देखने के लिए लोकेशन के साथ एक फ़ोटो जोड़ें।',
+      );
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

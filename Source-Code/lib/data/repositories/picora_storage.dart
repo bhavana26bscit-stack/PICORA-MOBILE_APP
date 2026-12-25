@@ -54,9 +54,19 @@ class PicoraStorage {
     }
   }
 
+  Future<void> _safeWrite(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      // Gracefully swallow storage quota/platform errors so UI stays responsive.
+    }
+  }
+
   Future<void> savePhotos(List<PhotoItem> photos) async {
-    final encoded = jsonEncode(photos.map((p) => p.toJson()).toList());
-    await _prefs.setString(_kPhotos, encoded);
+    await _safeWrite(() async {
+      final encoded = jsonEncode(photos.map((p) => p.toJson()).toList());
+      await _prefs.setString(_kPhotos, encoded);
+    });
   }
 
   List<AlbumCollection>? loadAlbums() {
@@ -73,8 +83,10 @@ class PicoraStorage {
   }
 
   Future<void> saveAlbums(List<AlbumCollection> albums) async {
-    final encoded = jsonEncode(albums.map((a) => a.toJson()).toList());
-    await _prefs.setString(_kAlbums, encoded);
+    await _safeWrite(() async {
+      final encoded = jsonEncode(albums.map((a) => a.toJson()).toList());
+      await _prefs.setString(_kAlbums, encoded);
+    });
   }
 
   UserProfile loadProfile() {
@@ -88,8 +100,10 @@ class PicoraStorage {
   }
 
   Future<void> saveProfile(UserProfile profile, {String? accountId}) async {
-    final key = accountId != null ? '$_kProfilePrefix$accountId' : _kProfile;
-    await _prefs.setString(key, jsonEncode(profile.toJson()));
+    await _safeWrite(() async {
+      final key = accountId != null ? '$_kProfilePrefix$accountId' : _kProfile;
+      await _prefs.setString(key, jsonEncode(profile.toJson()));
+    });
   }
 
   UserProfile? loadProfileForAccount(String accountId) {
@@ -217,7 +231,9 @@ class PicoraStorage {
   }
 
   Future<void> saveNotifications(List<AppNotification> items) async {
-    final encoded = jsonEncode(items.map((n) => n.toJson()).toList());
-    await _prefs.setString(_kNotificationsList, encoded);
+    await _safeWrite(() async {
+      final encoded = jsonEncode(items.map((n) => n.toJson()).toList());
+      await _prefs.setString(_kNotificationsList, encoded);
+    });
   }
 }

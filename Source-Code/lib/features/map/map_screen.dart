@@ -10,6 +10,7 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/photo_image.dart';
 import '../../core/widgets/picora_motion.dart';
 import '../../data/models/photo_item.dart';
@@ -38,6 +39,9 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   double _currentAccuracy = 120;
   bool _locating = false;
   double _currentZoom = 2.6;
+  bool _tileOffline = false;
+  int _tileErrorCount = 0;
+  int _tileLayerVersion = 0;
 
   // Real-world GPS coordinates for bundled destinations.
   static const Map<String, ({double lat, double lng, String city})> _knownCoords = {
@@ -206,12 +210,19 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   Future<void> _locateMe() async {
     if (_locating) return;
     HapticFeedback.lightImpact();
+
+    final ctrl = context.read<PicoraController>();
+    if (!ctrl.locationEnabled) {
+      _showToast(context.tr.locationDisabledInSettings);
+      return;
+    }
+
     setState(() => _locating = true);
 
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _showToast('Location services are disabled. Turn on GPS to locate you.');
+        _showToast(mounted ? context.tr.locationGpsOff : 'Turn on GPS to locate you.');
         return;
       }
 
@@ -219,14 +230,16 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _showToast('Location permission denied.');
+          _showToast(mounted ? context.tr.locationPermissionDenied : 'Location permission denied.');
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
         _showToast(
-          'Location permission is permanently denied in system settings.',
+          mounted
+              ? context.tr.locationPermissionPermanent
+              : 'Enable location permission in system settings.',
         );
         return;
       }
@@ -250,10 +263,30 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       );
     } catch (_) {
       if (!mounted) return;
-      _showToast('Unable to fetch current GPS location right now.');
+      _showToast(context.tr.locationUnavailable);
     } finally {
       if (mounted) setState(() => _locating = false);
     }
+  }
+
+  void _handleTileError(TileImage tile, Object error, StackTrace? stackTrace) {
+    _tileErrorCount++;
+    if (_tileErrorCount >= 3 && !_tileOffline && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_tileOffline) {
+          setState(() => _tileOffline = true);
+        }
+      });
+    }
+  }
+
+  void _retryMapTiles() {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _tileOffline = false;
+      _tileErrorCount = 0;
+      _tileLayerVersion++;
+    });
   }
 
   void _showToast(String message) {
@@ -423,11 +456,13 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                       ),
                       children: [
                         TileLayer(
+                          key: ValueKey('${style.name}_$_tileLayerVersion'),
                           urlTemplate: _tileUrlFor(style),
                           userAgentPackageName: 'com.picora.picora',
                           maxZoom: 19,
                           evictErrorTileStrategy:
                               EvictErrorTileStrategy.notVisibleRespectMargin,
+                          errorTileCallback: _handleTileError,
                         ),
                         if (routePoints.length > 1)
                           PolylineLayer(
@@ -600,6 +635,77 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                         ],
                       ),
                     ),
+                    // Offline / network failure banner with Retry action
+                    if (_tileOffline)
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        bottom: 34,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.surfaceColor.withValues(alpha: 0.96),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: AppColors.amber.withValues(alpha: 0.45),
+                            ),
+                            boxShadow: AppSpacing.cardShadow(context),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.wifi_off_rounded,
+                                size: 16,
+                                color: AppColors.amber,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  context.tr.offlineMapBanner,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: context.inkPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton(
+                                onPressed: _retryMapTiles,
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Text(context.tr.retryLabel),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    // Empty atlas overlay when no destinations exist
+                    if (clusterList.isEmpty)
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: context.surfaceColor.withValues(alpha: 0.92),
+                          child: EmptyState(
+                            icon: Icons.map_outlined,
+                            title: context.tr.mapEmptyTitle,
+                            message: context.tr.mapEmptyMessage,
+                          ),
+                        ),
+                      ),
                     // OpenStreetMap attribution chip
                     Positioned(
                       left: 10,

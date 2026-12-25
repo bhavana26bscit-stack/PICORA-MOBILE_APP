@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/picora_motion.dart';
@@ -39,6 +40,7 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
   String? _importedBase64;
   String? _selectedAsset;
   bool _loading = false;
+  String? _inlineError;
 
   static const _sampleAssets = [
     'assets/images/photo_santorini_oia.jpg',
@@ -62,28 +64,40 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
   }
 
   Future<void> _pick(ImageSource source) async {
-    setState(() => _loading = true);
-    final result = await _importer.pickImage(source: source);
-    if (!mounted) return;
     setState(() {
-      _loading = false;
-      if (result != null) {
-        _importedBase64 = result.base64Data;
-        _selectedAsset = null;
-        if (_titleCtrl.text.trim().isEmpty) {
-          _titleCtrl.text = 'New Frame';
-        }
-      }
+      _loading = true;
+      _inlineError = null;
     });
+    try {
+      final result = await _importer.pickImage(source: source);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        if (result != null) {
+          _importedBase64 = result.base64Data;
+          _selectedAsset = null;
+          if (_titleCtrl.text.trim().isEmpty) {
+            _titleCtrl.text = 'New Frame';
+          }
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _inlineError = context.tr.photoImportFailed;
+      });
+    }
   }
 
   void _save() {
     if (_importedBase64 == null && _selectedAsset == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pick a photo or select a sample roll first')),
+      setState(
+        () => _inlineError = 'Pick a photo or select a sample frame first.',
       );
       return;
     }
+    setState(() => _inlineError = null);
     final ctrl = context.read<PicoraController>();
     ctrl.addPhoto(
       title: _titleCtrl.text.trim().isEmpty ? 'Untitled Frame' : _titleCtrl.text,
@@ -142,6 +156,38 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
             ],
           ),
           const SizedBox(height: 14),
+          if (_inlineError != null)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.crimson.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.crimson.withValues(alpha: 0.30),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 18,
+                    color: AppColors.crimson,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _inlineError!,
+                      style: const TextStyle(
+                        color: AppColors.crimson,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (_loading)
             Stack(
               alignment: Alignment.center,

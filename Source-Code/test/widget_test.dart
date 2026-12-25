@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:picora/app.dart';
 import 'package:picora/core/localization/app_localizations.dart';
+import 'package:picora/core/widgets/empty_state.dart';
 import 'package:picora/core/widgets/film_filter_matrix.dart';
 import 'package:picora/core/widgets/picora_bottom_nav.dart';
 import 'package:picora/core/widgets/picora_motion.dart';
@@ -1032,6 +1033,113 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       expect(tapped, isTrue);
       expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    });
+
+    testWidgets(
+        'PicoraErrorFallback displays friendly message and invokes retry',
+        (tester) async {
+      var retried = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PicoraErrorFallback(
+              title: 'Connection unavailable',
+              message: 'Please check your network and try again.',
+              onRetry: () => retried = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Connection unavailable'), findsOneWidget);
+      expect(
+        find.text('Please check your network and try again.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
+      expect(retried, isTrue);
+    });
+
+    testWidgets(
+        'Saved create collection validates empty and short names clearly',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.text('Saved'),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'New'));
+      await tester.pumpAndSettle();
+
+      // Empty submit shows inline validation error
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Collection'));
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter a collection name.'), findsOneWidget);
+
+      // Single-char submit shows length validation error
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Collection title'),
+        'A',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Collection'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Collection name must be at least 2 characters.'),
+        findsOneWidget,
+      );
+
+      // Valid submit creates collection and closes sheet
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Collection title'),
+        'Coastal Notes',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Collection'));
+      await tester.pumpAndSettle();
+      expect(ctrl.albums.any((a) => a.title == 'Coastal Notes'), isTrue);
+    });
+
+    testWidgets('Map respects disabled location setting with clear message',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      ctrl.setLocationEnabled(false);
+
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.text('Map'),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Current location'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Location services are turned off in Settings.'),
+        findsOneWidget,
+      );
     });
   });
 }

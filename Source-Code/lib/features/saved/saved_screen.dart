@@ -65,6 +65,7 @@ class _SavedScreenState extends State<SavedScreen> {
     final titleCtrl = TextEditingController();
     final subCtrl = TextEditingController();
     int selectedColor = AppColors.tonePalette.first.toARGB32();
+    String? titleError;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -72,7 +73,7 @@ class _SavedScreenState extends State<SavedScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
-          return Padding(
+          return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.xl,
               AppSpacing.xs,
@@ -97,9 +98,15 @@ class _SavedScreenState extends State<SavedScreen> {
                   controller: titleCtrl,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
+                  onChanged: (_) {
+                    if (titleError != null) {
+                      setSheetState(() => titleError = null);
+                    }
+                  },
+                  decoration: InputDecoration(
                     labelText: 'Collection title',
                     hintText: 'e.g. Blue Hour Escapes',
+                    errorText: titleError,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -145,7 +152,18 @@ class _SavedScreenState extends State<SavedScreen> {
                   child: FilledButton(
                     onPressed: () {
                       final name = titleCtrl.text.trim();
-                      if (name.isEmpty) return;
+                      if (name.isEmpty) {
+                        setSheetState(
+                          () => titleError = ctx.tr.enterCollectionName,
+                        );
+                        return;
+                      }
+                      if (name.length < 2) {
+                        setSheetState(
+                          () => titleError = ctx.tr.collectionNameTooShort,
+                        );
+                        return;
+                      }
                       context.read<PicoraController>().createAlbum(
                             title: name,
                             subtitle: subCtrl.text.trim(),
