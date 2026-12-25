@@ -16,6 +16,30 @@ abstract final class AppSpacing {
   static const double sectionGap = 24;
   static const double bottomNavInset = 112;
 
+  /// True for narrow compact Android screens (< 360 logical px wide).
+  static bool isCompact(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 360;
+
+  /// True for Android tablets and unfolded foldables (>= 600 logical px wide).
+  static bool isTablet(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 600;
+
+  /// Responsive horizontal page gutter adapting to phone/tablet width.
+  static double gutter(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width < 360) return 14;
+    if (width >= 600) return 28;
+    return pageGutter;
+  }
+
+  /// Adaptive masonry column count for phones, compact feeds, and tablets.
+  static int gridColumns(BuildContext context, {bool compact = false}) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 900) return compact ? 5 : 4;
+    if (width >= 600) return compact ? 4 : 3;
+    return compact ? 3 : 2;
+  }
+
   static const double cardRadius = 20;
   static const double featureRadius = 24;
   static const double inputRadius = 16;

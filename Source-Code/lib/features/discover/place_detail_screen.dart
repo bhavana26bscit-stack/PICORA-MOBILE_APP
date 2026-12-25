@@ -594,14 +594,19 @@ class PlaceDetailScreen extends StatelessWidget {
                             color: context.surfaceMutedColor,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _GearChip('FOCAL', photo.exif.focalLength),
-                              _GearChip('APERTURE', photo.exif.aperture),
-                              _GearChip('SHUTTER', photo.exif.shutter),
-                              _GearChip('ISO', photo.exif.iso),
-                            ],
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 12,
+                              runSpacing: 10,
+                              children: [
+                                _GearChip('FOCAL', photo.exif.focalLength),
+                                _GearChip('APERTURE', photo.exif.aperture),
+                                _GearChip('SHUTTER', photo.exif.shutter),
+                                _GearChip('ISO', photo.exif.iso),
+                              ],
+                            ),
                           ),
                         ),
                       ],

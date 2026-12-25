@@ -376,25 +376,55 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           Padding(
                             padding:
                                 const EdgeInsets.only(bottom: AppSpacing.sm),
-                            child: Row(
-                              children: [
-                                if (unreadCount > 0)
-                                  TextButton.icon(
-                                    onPressed: () {
-                                      ctrl.markAllNotificationsRead();
-                                      ScaffoldMessenger.of(context)
-                                        ..hideCurrentSnackBar()
-                                        ..showSnackBar(
-                                          SnackBar(
-                                            content: Text(tr.ntfAllReadMsg),
-                                          ),
-                                        );
-                                    },
-                                    icon: const Icon(
-                                      Icons.done_all_rounded,
-                                      size: 16,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  if (unreadCount > 0)
+                                    TextButton.icon(
+                                      onPressed: () {
+                                        ctrl.markAllNotificationsRead();
+                                        ScaffoldMessenger.of(context)
+                                          ..hideCurrentSnackBar()
+                                          ..showSnackBar(
+                                            SnackBar(
+                                              content: Text(tr.ntfAllReadMsg),
+                                            ),
+                                          );
+                                      },
+                                      icon: const Icon(
+                                        Icons.done_all_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(tr.markAllRead),
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
                                     ),
-                                    label: Text(tr.markAllRead),
+                                  TextButton.icon(
+                                    onPressed: () =>
+                                        _confirmClearAll(context, ctrl),
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 16,
+                                      color: AppColors.crimson,
+                                    ),
+                                    label: Text(
+                                      tr.clearAll,
+                                      style: const TextStyle(
+                                        color: AppColors.crimson,
+                                      ),
+                                    ),
                                     style: TextButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 8,
@@ -405,32 +435,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                   ),
-                                const Spacer(),
-                                TextButton.icon(
-                                  onPressed: () =>
-                                      _confirmClearAll(context, ctrl),
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                    size: 16,
-                                    color: AppColors.crimson,
-                                  ),
-                                  label: Text(
-                                    tr.clearAll,
-                                    style: const TextStyle(
-                                      color: AppColors.crimson,
-                                    ),
-                                  ),
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         if (todayItems.isNotEmpty) ...[

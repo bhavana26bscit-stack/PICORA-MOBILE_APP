@@ -69,39 +69,43 @@ class HomeScreen extends StatelessWidget {
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pageGutter,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.gutter(context),
                 AppSpacing.md,
-                AppSpacing.pageGutter,
+                AppSpacing.gutter(context),
                 AppSpacing.xs,
               ),
               child: Row(
                 children: [
-                  const PicoraLogo(size: 36),
-                  const SizedBox(width: 10),
-                  Text(
-                    'picora',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
-                      color: context.inkPrimary,
+                  const PicoraLogo(size: 34),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'picora',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppSpacing.isCompact(context) ? 20 : 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
+                        color: context.inkPrimary,
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   _NotificationBellButton(
                     unreadCount: ctrl.unreadNotificationCount,
                     tooltip: tr.notificationsTitle,
                     onTap: () => AppRouter.openNotifications(context),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  SizedBox(width: AppSpacing.isCompact(context) ? 6 : AppSpacing.xs),
                   _HeaderIconButton(
                     icon: Icons.add_rounded,
                     tooltip: tr.addPhoto,
                     highlight: true,
                     onTap: () => showImportPhotoSheet(context),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  SizedBox(width: AppSpacing.isCompact(context) ? 6 : AppSpacing.xs),
                   _HeaderIconButton(
                     icon: ctrl.compactGrid
                         ? Icons.view_agenda_outlined
@@ -146,28 +150,33 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            borderRadius:
-                                BorderRadius.circular(AppSpacing.pillRadius),
-                          ),
-                          child: Text(
-                            '$greeting, $firstName'.toUpperCase(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.pillRadius),
+                            ),
+                            child: Text(
+                              '$greeting, $firstName'.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                              ),
                             ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         const Icon(
                           Icons.auto_awesome_rounded,
                           color: Colors.white70,
@@ -438,14 +447,17 @@ class HomeScreen extends StatelessWidget {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.pageGutter,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.gutter(context),
               AppSpacing.xxs,
-              AppSpacing.pageGutter,
+              AppSpacing.gutter(context),
               AppSpacing.bottomNavInset,
             ),
             sliver: SliverMasonryGrid.count(
-              crossAxisCount: ctrl.compactGrid ? 3 : 2,
+              crossAxisCount: AppSpacing.gridColumns(
+                context,
+                compact: ctrl.compactGrid,
+              ),
               mainAxisSpacing: ctrl.compactGrid ? 10 : AppSpacing.md,
               crossAxisSpacing: ctrl.compactGrid ? 10 : 14,
               childCount: recommended.length,

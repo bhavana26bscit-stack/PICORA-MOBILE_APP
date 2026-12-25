@@ -37,24 +37,25 @@ class PicoraBottomNav extends StatelessWidget {
       tr.navProfile,
     ];
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final horizontalPad = AppSpacing.isCompact(context) ? 10.0 : 16.0;
     final bg = context.isDark
         ? AppColors.darkSurface.withValues(alpha: 0.96)
         : AppColors.lightSurface.withValues(alpha: 0.98);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
+        horizontalPad,
         0,
-        16,
+        horizontalPad,
         bottomPadding > 0 ? bottomPadding + 6 : AppSpacing.md,
       ),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const BoxConstraints(maxWidth: 520),
           child: Container(
-            height: 74,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            constraints: const BoxConstraints(minHeight: 74),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(28),

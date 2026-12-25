@@ -449,14 +449,18 @@ class SettingsScreen extends StatelessWidget {
             ),
             // Settings Body
             Expanded(
-              child: ListView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pageGutter,
-                  AppSpacing.lg,
-                  AppSpacing.pageGutter,
-                  AppSpacing.xxl,
-                ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.gutter(context),
+                      AppSpacing.lg,
+                      AppSpacing.gutter(context),
+                      AppSpacing.xxl,
+                    ),
                 children: [
                   // 1. Account Information
                   FadeSlideIn(
@@ -1024,6 +1028,8 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+                  ),
+                ),
               ),
             ),
           ],
