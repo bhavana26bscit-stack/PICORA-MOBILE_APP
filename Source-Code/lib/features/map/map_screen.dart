@@ -1,3 +1,7 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -9,8 +13,13 @@ import '../../core/widgets/photo_image.dart';
 import '../../core/widgets/picora_motion.dart';
 import '../../data/models/photo_item.dart';
 import '../../state/picora_controller.dart';
+import '../discover/place_detail_screen.dart';
 
-/// Offline-first interactive blue-and-white photo atlas mapping every captured location.
+enum _MapStyle { clean, street, dark }
+
+/// Real interactive map powered by flutter_map + OpenStreetMap/CARTO tiles
+/// with custom photo markers, zoom controls, live GPS current-location lookup
+/// via geolocator, map style switcher, distance calculation, and destination details.
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
 
@@ -18,42 +27,65 @@ class MapScreen extends StatefulWidget {
   State<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends State<MapScreen> {
-  final _transformCtrl = TransformationController();
-  String? _selectedLocationKey;
+class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
+  final _mapController = MapController();
+  final _distance = const Distance();
 
-  // Approximate real-world (latitude, longitude) coordinates for known locations.
+  String? _selectedCity;
+  _MapStyle? _manualStyle;
+  LatLng? _currentLocation;
+  double _currentAccuracy = 120;
+  bool _locating = false;
+  double _currentZoom = 2.6;
+
+  // Real-world GPS coordinates for bundled destinations.
   static const Map<String, ({double lat, double lng, String city})> _knownCoords = {
-    'nazaré': (lat: 39.60, lng: -9.07, city: 'Nazaré'),
-    'nazare': (lat: 39.60, lng: -9.07, city: 'Nazaré'),
-    'lisbon': (lat: 38.72, lng: -9.14, city: 'Lisbon'),
-    'alfama': (lat: 38.71, lng: -9.13, city: 'Lisbon'),
-    'marrakech': (lat: 31.63, lng: -7.98, city: 'Marrakech'),
-    'copenhagen': (lat: 55.68, lng: 12.57, city: 'Copenhagen'),
-    'kyoto': (lat: 35.01, lng: 135.77, city: 'Kyoto'),
-    'gion': (lat: 35.00, lng: 135.78, city: 'Kyoto'),
-    'tokyo': (lat: 35.68, lng: 139.69, city: 'Tokyo'),
-    'paris': (lat: 48.86, lng: 2.35, city: 'Paris'),
-    'london': (lat: 51.51, lng: -0.13, city: 'London'),
-    'new york': (lat: 40.71, lng: -74.01, city: 'New York'),
+    'nazaré': (lat: 39.6012, lng: -9.0706, city: 'Nazaré'),
+    'nazare': (lat: 39.6012, lng: -9.0706, city: 'Nazaré'),
+    'lisbon': (lat: 38.7223, lng: -9.1393, city: 'Lisbon'),
+    'alfama': (lat: 38.7117, lng: -9.1303, city: 'Lisbon'),
+    'marrakech': (lat: 31.6295, lng: -7.9811, city: 'Marrakech'),
+    'copenhagen': (lat: 55.6761, lng: 12.5683, city: 'Copenhagen'),
+    'kyoto': (lat: 35.0116, lng: 135.7681, city: 'Kyoto'),
+    'gion': (lat: 35.0037, lng: 135.7785, city: 'Kyoto'),
+    'tokyo': (lat: 35.6762, lng: 139.6503, city: 'Tokyo'),
+    'paris': (lat: 48.8566, lng: 2.3522, city: 'Paris'),
+    'london': (lat: 51.5072, lng: -0.1276, city: 'London'),
+    'new york': (lat: 40.7128, lng: -74.0060, city: 'New York'),
   };
 
   @override
   void dispose() {
-    _transformCtrl.dispose();
+    _mapController.dispose();
     super.dispose();
   }
+
+  _MapStyle _effectiveStyle(BuildContext context) =>
+      _manualStyle ?? (context.isDark ? _MapStyle.dark : _MapStyle.clean);
+
+  String _tileUrlFor(_MapStyle style) => switch (style) {
+        _MapStyle.clean =>
+          'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+        _MapStyle.street => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        _MapStyle.dark =>
+          'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+      };
+
+  String _styleLabel(_MapStyle style) => switch (style) {
+        _MapStyle.clean => 'Clean',
+        _MapStyle.street => 'Street',
+        _MapStyle.dark => 'Dark',
+      };
 
   ({double lat, double lng, String city}) _coordsFor(PhotoItem photo) {
     final lower = photo.location.toLowerCase();
     for (final entry in _knownCoords.entries) {
       if (lower.contains(entry.key)) return entry.value;
     }
-    // Deterministic fallback coordinate inside temperate band for custom user imports.
     final hash = photo.location.hashCode.abs();
     return (
       lat: 20.0 + (hash % 36),
-      lng: -20.0 + ((hash ~/ 37) % 155),
+      lng: -12.0 + ((hash ~/ 37) % 140),
       city: photo.location.split(',').first.trim().isEmpty
           ? 'Pinned Spot'
           : photo.location.split(',').first.trim(),
@@ -68,8 +100,7 @@ class _MapScreenState extends State<MapScreen> {
       if (existing == null) {
         map[info.city] = _MapCluster(
           city: info.city,
-          lat: info.lat,
-          lng: info.lng,
+          point: LatLng(info.lat, info.lng),
           photos: [p],
         );
       } else {
@@ -79,8 +110,156 @@ class _MapScreenState extends State<MapScreen> {
     return map;
   }
 
-  void _resetZoom() {
-    _transformCtrl.value = Matrix4.identity();
+  void _animatedMove(LatLng target, double zoom) {
+    final camera = _mapController.camera;
+    final latTween = Tween<double>(
+      begin: camera.center.latitude,
+      end: target.latitude,
+    );
+    final lngTween = Tween<double>(
+      begin: camera.center.longitude,
+      end: target.longitude,
+    );
+    final zoomTween = Tween<double>(begin: camera.zoom, end: zoom);
+
+    final animCtrl = AnimationController(
+      duration: const Duration(milliseconds: 520),
+      vsync: this,
+    );
+    final animation = CurvedAnimation(
+      parent: animCtrl,
+      curve: Curves.easeOutCubic,
+    );
+
+    animCtrl.addListener(() {
+      _mapController.move(
+        LatLng(latTween.evaluate(animation), lngTween.evaluate(animation)),
+        zoomTween.evaluate(animation),
+      );
+    });
+    animCtrl.addStatusListener((status) {
+      if (status == AnimationStatus.completed ||
+          status == AnimationStatus.dismissed) {
+        animCtrl.dispose();
+      }
+    });
+    animCtrl.forward();
+  }
+
+  void _zoomIn() {
+    HapticFeedback.selectionClick();
+    final targetZoom = (_mapController.camera.zoom + 1.0).clamp(2.0, 18.0);
+    _animatedMove(_mapController.camera.center, targetZoom);
+  }
+
+  void _zoomOut() {
+    HapticFeedback.selectionClick();
+    final targetZoom = (_mapController.camera.zoom - 1.0).clamp(2.0, 18.0);
+    _animatedMove(_mapController.camera.center, targetZoom);
+  }
+
+  void _fitAllMarkers(List<_MapCluster> clusters) {
+    HapticFeedback.selectionClick();
+    if (clusters.isEmpty) return;
+    final points = [
+      ...clusters.map((c) => c.point),
+      ?_currentLocation,
+    ];
+    if (points.length == 1) {
+      _animatedMove(points.first, 10.0);
+      return;
+    }
+    _mapController.fitCamera(
+      CameraFit.coordinates(
+        coordinates: points,
+        padding: const EdgeInsets.all(64),
+        maxZoom: 12,
+      ),
+    );
+  }
+
+  void _focusCluster(_MapCluster cluster) {
+    HapticFeedback.selectionClick();
+    setState(() => _selectedCity = cluster.city);
+    _animatedMove(cluster.point, 5.8);
+  }
+
+  void _cycleMapStyle(BuildContext context) {
+    HapticFeedback.selectionClick();
+    final current = _effectiveStyle(context);
+    final next = switch (current) {
+      _MapStyle.clean => _MapStyle.street,
+      _MapStyle.street => _MapStyle.dark,
+      _MapStyle.dark => _MapStyle.clean,
+    };
+    setState(() => _manualStyle = next);
+  }
+
+  Future<void> _locateMe() async {
+    if (_locating) return;
+    HapticFeedback.lightImpact();
+    setState(() => _locating = true);
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        _showToast('Location services are disabled. Turn on GPS to locate you.');
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          _showToast('Location permission denied.');
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        _showToast(
+          'Location permission is permanently denied in system settings.',
+        );
+        return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      if (!mounted) return;
+
+      final point = LatLng(pos.latitude, pos.longitude);
+      setState(() {
+        _currentLocation = point;
+        _currentAccuracy = pos.accuracy.clamp(25.0, 2500.0);
+      });
+      _animatedMove(point, 12.5);
+      _showToast(
+        'Centered on your location (${pos.latitude.toStringAsFixed(3)}°, ${pos.longitude.toStringAsFixed(3)}°)',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _showToast('Unable to fetch current GPS location right now.');
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  void _showToast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  String _formatDistance(LatLng from, LatLng to) {
+    final km = _distance.as(LengthUnit.Kilometer, from, to);
+    if (km < 1) return '< 1 km away';
+    if (km >= 1000) return '${(km / 1000).toStringAsFixed(1)}k km away';
+    return '${km.round()} km away';
   }
 
   @override
@@ -91,17 +270,21 @@ class _MapScreenState extends State<MapScreen> {
     final clusterList = clusters.values.toList()
       ..sort((a, b) => b.photos.length.compareTo(a.photos.length));
 
-    final selectedKey = (_selectedLocationKey != null &&
-            clusters.containsKey(_selectedLocationKey))
-        ? _selectedLocationKey!
+    final selectedKey = (_selectedCity != null && clusters.containsKey(_selectedCity))
+        ? _selectedCity!
         : (clusterList.isNotEmpty ? clusterList.first.city : null);
     final selectedCluster = selectedKey != null ? clusters[selectedKey] : null;
+    final style = _effectiveStyle(context);
+
+    // Subtle route polyline linking destination clusters
+    final routePoints = clusterList.map((c) => c.point).toList();
 
     return SafeArea(
       bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header
           FadeSlideIn(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -118,7 +301,7 @@ class _MapScreenState extends State<MapScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('PHOTO ATLAS', style: AppTypography.eyebrow(context)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
                           'Map',
                           style: AppTypography.editorialDisplay(context.inkPrimary),
@@ -159,11 +342,12 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
           ),
-          // City quick-jump pills
+          // City jump chips
           SizedBox(
             height: 40,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
               padding:
                   const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
               itemCount: clusterList.length,
@@ -185,19 +369,19 @@ class _MapScreenState extends State<MapScreen> {
                   side: BorderSide(
                     color: active ? context.accentColor : context.hairlineColor,
                   ),
-                  onSelected: (_) => setState(() => _selectedLocationKey = c.city),
+                  onSelected: (_) => _focusCluster(c),
                 );
               },
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          // Interactive vector map card
+          const SizedBox(height: AppSpacing.sm),
+          // Real Interactive FlutterMap
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
               child: Container(
                 decoration: BoxDecoration(
-                  color: context.isDark
+                  color: style == _MapStyle.dark
                       ? const Color(0xFF0C1A30)
                       : const Color(0xFFEAF2FF),
                   borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
@@ -207,82 +391,218 @@ class _MapScreenState extends State<MapScreen> {
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   children: [
-                    InteractiveViewer(
-                      transformationController: _transformCtrl,
-                      minScale: 1.0,
-                      maxScale: 3.2,
-                      boundaryMargin: const EdgeInsets.all(40),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final w = constraints.maxWidth;
-                          final h = constraints.maxHeight;
-                          return SizedBox(
-                            width: w,
-                            height: h,
-                            child: Stack(
-                              children: [
-                                CustomPaint(
-                                  size: Size(w, h),
-                                  painter: _BlueWorldMapPainter(
-                                    isDark: context.isDark,
-                                  ),
-                                ),
-                                ...clusterList.map((cluster) {
-                                  final pt = _project(cluster.lat, cluster.lng, w, h);
-                                  final isSelected = cluster.city == selectedKey;
-                                  return Positioned(
-                                    left: pt.dx - 24,
-                                    top: pt.dy - 46,
-                                    child: GestureDetector(
-                                      onTap: () => setState(
-                                        () => _selectedLocationKey = cluster.city,
-                                      ),
-                                      child: _MapPinMarker(
-                                        cluster: cluster,
-                                        selected: isSelected,
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
-                          );
+                    FlutterMap(
+                      mapController: _mapController,
+                      options: MapOptions(
+                        initialCenter: const LatLng(38.0, 18.0),
+                        initialZoom: 2.5,
+                        minZoom: 2.0,
+                        maxZoom: 18.0,
+                        onPositionChanged: (camera, hasGesture) {
+                          if ((camera.zoom - _currentZoom).abs() > 0.2 && mounted) {
+                            setState(() => _currentZoom = camera.zoom);
+                          }
                         },
                       ),
+                      children: [
+                        TileLayer(
+                          urlTemplate: _tileUrlFor(style),
+                          userAgentPackageName: 'com.picora.picora',
+                          maxZoom: 19,
+                          evictErrorTileStrategy:
+                              EvictErrorTileStrategy.notVisibleRespectMargin,
+                        ),
+                        if (routePoints.length > 1)
+                          PolylineLayer(
+                            polylines: [
+                              Polyline(
+                                points: routePoints,
+                                color: AppColors.royalBlue
+                                    .withValues(alpha: style == _MapStyle.dark ? 0.50 : 0.35),
+                                strokeWidth: 2.0,
+                                pattern: const StrokePattern.dotted(
+                                  spacingFactor: 2.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        if (_currentLocation != null)
+                          CircleLayer(
+                            circles: [
+                              CircleMarker(
+                                point: _currentLocation!,
+                                radius: _currentAccuracy,
+                                useRadiusInMeter: true,
+                                color: AppColors.royalBlue.withValues(alpha: 0.14),
+                                borderColor:
+                                    AppColors.royalBlue.withValues(alpha: 0.45),
+                                borderStrokeWidth: 1.5,
+                              ),
+                            ],
+                          ),
+                        MarkerLayer(
+                          markers: [
+                            ...clusterList.map((cluster) {
+                              final selected = cluster.city == selectedKey;
+                              return Marker(
+                                point: cluster.point,
+                                width: selected ? 60 : 52,
+                                height: selected ? 66 : 58,
+                                alignment: Alignment.topCenter,
+                                child: GestureDetector(
+                                  onTap: () => _focusCluster(cluster),
+                                  child: _MapPinMarker(
+                                    cluster: cluster,
+                                    selected: selected,
+                                  ),
+                                ),
+                              );
+                            }),
+                            if (_currentLocation != null)
+                              Marker(
+                                point: _currentLocation!,
+                                width: 28,
+                                height: 28,
+                                child: const _UserLocationDot(),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
-                    // Top-right reset & compass pill
+                    // Top-left map style pill & zoom indicator
                     Positioned(
                       top: 12,
-                      right: 12,
+                      left: 12,
                       child: Row(
                         children: [
-                          _MapFloatButton(
-                            icon: Icons.my_location_rounded,
-                            tooltip: 'Reset map view',
-                            onTap: _resetZoom,
+                          GestureDetector(
+                            onTap: () => _cycleMapStyle(context),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.surfaceColor.withValues(alpha: 0.94),
+                                borderRadius:
+                                    BorderRadius.circular(AppSpacing.pillRadius),
+                                border: Border.all(color: context.hairlineColor),
+                                boxShadow: AppSpacing.cardShadow(context),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.layers_outlined,
+                                    size: 15,
+                                    color: context.accentColor,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    _styleLabel(style),
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.inkPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.surfaceColor.withValues(alpha: 0.90),
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.pillRadius),
+                              border: Border.all(color: context.hairlineColor),
+                            ),
+                            child: Text(
+                              '${_currentZoom.toStringAsFixed(1)}×',
+                              style: AppTypography.exifMono(
+                                context.inkSecondary,
+                                fontSize: 10.5,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
+                    // Right-side Zoom & Current Location control stack
                     Positioned(
+                      right: 12,
                       top: 12,
-                      left: 12,
+                      child: Column(
+                        children: [
+                          _MapControlPill(
+                            children: [
+                              _MapIconBtn(
+                                icon: Icons.add_rounded,
+                                tooltip: 'Zoom in',
+                                onTap: _zoomIn,
+                              ),
+                              const Divider(height: 1),
+                              _MapIconBtn(
+                                icon: Icons.remove_rounded,
+                                tooltip: 'Zoom out',
+                                onTap: _zoomOut,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _MapControlPill(
+                            children: [
+                              _MapIconBtn(
+                                icon: Icons.fit_screen_rounded,
+                                tooltip: 'Show all destinations',
+                                onTap: () => _fitAllMarkers(clusterList),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _MapControlPill(
+                            highlighted: _currentLocation != null,
+                            children: [
+                              _MapIconBtn(
+                                icon: _locating
+                                    ? Icons.hourglass_top_rounded
+                                    : Icons.my_location_rounded,
+                                tooltip: 'Current location',
+                                color: _currentLocation != null
+                                    ? Colors.white
+                                    : context.accentColor,
+                                onTap: _locateMe,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    // OpenStreetMap attribution chip
+                    Positioned(
+                      left: 10,
+                      bottom: 8,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
+                          horizontal: 7,
+                          vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: context.surfaceColor.withValues(alpha: 0.90),
-                          borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
-                          border: Border.all(color: context.hairlineColor),
+                          color: context.surfaceColor.withValues(alpha: 0.80),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Pinch to zoom · Tap pins',
+                          style == _MapStyle.street
+                              ? '© OpenStreetMap'
+                              : '© CARTO · © OpenStreetMap',
                           style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: context.inkSecondary,
+                            fontSize: 9,
+                            color: context.inkMuted,
                           ),
                         ),
                       ),
@@ -292,8 +612,8 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          // Selected location photo preview card
+          const SizedBox(height: AppSpacing.sm),
+          // Selected destination details card
           if (selectedCluster != null)
             FadeSlideIn(
               key: ValueKey(selectedCluster.city),
@@ -306,134 +626,14 @@ class _MapScreenState extends State<MapScreen> {
                   AppSpacing.pageGutter,
                   AppSpacing.bottomNavInset - 10,
                 ),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: context.surfaceColor,
-                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                    border: Border.all(color: context.hairlineColor),
-                    boxShadow: AppSpacing.cardShadow(context),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: context.accentSoftColor,
-                              borderRadius: BorderRadius.circular(11),
-                            ),
-                            child: Icon(
-                              Icons.place_rounded,
-                              size: 18,
-                              color: context.accentColor,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  selectedCluster.city,
-                                  style: Theme.of(context).textTheme.titleMedium,
-                                ),
-                                Text(
-                                  '${selectedCluster.lat.toStringAsFixed(2)}°N, ${selectedCluster.lng.abs().toStringAsFixed(2)}°${selectedCluster.lng >= 0 ? 'E' : 'W'} · ${selectedCluster.photos.length} ${selectedCluster.photos.length == 1 ? 'frame' : 'frames'}',
-                                  style: AppTypography.exifMono(
-                                    context.inkMuted,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => AppRouter.openPhotoDetail(
-                              context,
-                              photoIds:
-                                  selectedCluster.photos.map((p) => p.id).toList(),
-                              initialIndex: 0,
-                            ),
-                            child: const Text('Open'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      SizedBox(
-                        height: 82,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: selectedCluster.photos.length,
-                          separatorBuilder: (ctx, i) =>
-                              const SizedBox(width: AppSpacing.sm),
-                          itemBuilder: (context, idx) {
-                            final photo = selectedCluster.photos[idx];
-                            return PressableScale(
-                              onTap: () => AppRouter.openPhotoDetail(
-                                context,
-                                photoIds: selectedCluster.photos
-                                    .map((p) => p.id)
-                                    .toList(),
-                                initialIndex: idx,
-                              ),
-                              child: Container(
-                                width: 196,
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: context.surfaceMutedColor,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: context.hairlineColor),
-                                ),
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                      width: 58,
-                                      height: 64,
-                                      child: PhotoImage(
-                                        photo: photo,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            photo.title,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleSmall
-                                                ?.copyWith(fontSize: 12.5),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            photo.category,
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: context.accentColor,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _DestinationDetailSheet(
+                  cluster: selectedCluster,
+                  distanceText: _currentLocation != null
+                      ? _formatDistance(_currentLocation!, selectedCluster.point)
+                      : null,
+                  onOpenPlace: (photo) =>
+                      AppRouter.openPlaceDetail(context, photo.id),
+                  onFavoriteTap: (photo) => ctrl.toggleFavorite(photo.id),
                 ),
               ),
             ),
@@ -441,27 +641,177 @@ class _MapScreenState extends State<MapScreen> {
       ),
     );
   }
+}
 
-  /// Projects (lat, lng) focused nicely on Europe / North Africa / East Asia.
-  Offset _project(double lat, double lng, double width, double height) {
-    // Window covers roughly lng [-24..152], lat [18..64]
-    final normX = ((lng + 24) / 176).clamp(0.08, 0.92);
-    final normY = (1 - (lat - 18) / 46).clamp(0.14, 0.88);
-    return Offset(normX * width, normY * height);
+class _DestinationDetailSheet extends StatelessWidget {
+  const _DestinationDetailSheet({
+    required this.cluster,
+    required this.distanceText,
+    required this.onOpenPlace,
+    required this.onFavoriteTap,
+  });
+
+  final _MapCluster cluster;
+  final String? distanceText;
+  final ValueChanged<PhotoItem> onOpenPlace;
+  final ValueChanged<PhotoItem> onFavoriteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = cluster.photos.first;
+    final meta = PlaceMetadata.forPhoto(primary);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: context.surfaceColor,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: context.hairlineColor),
+        boxShadow: AppSpacing.cardShadow(context),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 62,
+                height: 62,
+                child: PhotoImage(
+                  photo: primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            cluster.city,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 14,
+                          color: AppColors.amber,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${meta.rating}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${primary.title} · ${cluster.photos.length} ${cluster.photos.length == 1 ? 'photo' : 'photos'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.wb_twilight_rounded,
+                          size: 12,
+                          color: context.accentColor,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            distanceText != null
+                                ? '${meta.lightWindow} · $distanceText'
+                                : '${meta.lightWindow} · ${meta.bestTime}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: context.accentColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${cluster.point.latitude.toStringAsFixed(3)}°N, ${cluster.point.longitude.abs().toStringAsFixed(3)}°${cluster.point.longitude >= 0 ? 'E' : 'W'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.exifMono(context.inkMuted, fontSize: 10.5),
+                ),
+              ),
+              IconButton(
+                tooltip: primary.isFavorite ? 'Remove favorite' : 'Save place',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  primary.isFavorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: 19,
+                  color: primary.isFavorite
+                      ? context.accentColor
+                      : context.inkSecondary,
+                ),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  onFavoriteTap(primary);
+                },
+              ),
+              const SizedBox(width: 4),
+              FilledButton.icon(
+                onPressed: () => onOpenPlace(primary),
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.arrow_forward_rounded, size: 15),
+                label: const Text('Details'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
 class _MapCluster {
   _MapCluster({
     required this.city,
-    required this.lat,
-    required this.lng,
+    required this.point,
     required this.photos,
   });
 
   final String city;
-  final double lat;
-  final double lng;
+  final LatLng point;
   final List<PhotoItem> photos;
 }
 
@@ -477,7 +827,7 @@ class _MapPinMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedScale(
-      scale: selected ? 1.15 : 1.0,
+      scale: selected ? 1.12 : 1.0,
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutBack,
       child: Column(
@@ -486,22 +836,20 @@ class _MapPinMarker extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            padding: const EdgeInsets.all(3),
+            padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
               color: selected ? AppColors.royalBlue : Colors.white,
               shape: BoxShape.circle,
               border: Border.all(
                 color: selected ? Colors.white : AppColors.royalBlue,
-                width: 2,
+                width: 2.2,
               ),
-              boxShadow: AppSpacing.accentGlow(alpha: selected ? 0.42 : 0.20),
+              boxShadow: AppSpacing.accentGlow(alpha: selected ? 0.44 : 0.24),
             ),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ClipOval(
-                  child: PhotoImage(photo: cluster.photos.first),
-                ),
+                ClipOval(child: PhotoImage(photo: cluster.photos.first)),
                 if (cluster.photos.length > 1)
                   Positioned(
                     right: 0,
@@ -530,7 +878,7 @@ class _MapPinMarker extends StatelessWidget {
           ),
           Container(
             width: 3,
-            height: 8,
+            height: 9,
             decoration: BoxDecoration(
               color: selected ? AppColors.royalBlue : AppColors.royalBlueDeep,
               borderRadius: BorderRadius.circular(2),
@@ -542,32 +890,25 @@ class _MapPinMarker extends StatelessWidget {
   }
 }
 
-class _MapFloatButton extends StatelessWidget {
-  const _MapFloatButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
+class _UserLocationDot extends StatelessWidget {
+  const _UserLocationDot();
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: context.surfaceColor.withValues(alpha: 0.94),
-        shape: CircleBorder(side: BorderSide(color: context.hairlineColor)),
-        elevation: 0,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 36,
-            height: 36,
-            child: Icon(icon, size: 18, color: context.accentColor),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.royalBlue.withValues(alpha: 0.22),
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Container(
+          width: 14,
+          height: 14,
+          decoration: BoxDecoration(
+            color: AppColors.royalBlue,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2.5),
+            boxShadow: AppSpacing.accentGlow(alpha: 0.45),
           ),
         ),
       ),
@@ -575,102 +916,69 @@ class _MapFloatButton extends StatelessWidget {
   }
 }
 
-/// Crisp blue-and-white stylized vector landmass & graticule painter.
-class _BlueWorldMapPainter extends CustomPainter {
-  _BlueWorldMapPainter({required this.isDark});
+class _MapControlPill extends StatelessWidget {
+  const _MapControlPill({
+    required this.children,
+    this.highlighted = false,
+  });
 
-  final bool isDark;
+  final List<Widget> children;
+  final bool highlighted;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Subtle ocean gradient
-    final bgPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: isDark
-            ? const [Color(0xFF0B192E), Color(0xFF0F2442)]
-            : const [Color(0xFFEDF4FF), Color(0xFFDCEBFF)],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, bgPaint);
-
-    // Subtle coordinate grid lines
-    final gridPaint = Paint()
-      ..color = (isDark ? Colors.white : AppColors.royalBlue)
-          .withValues(alpha: isDark ? 0.06 : 0.08)
-      ..strokeWidth = 0.8;
-    for (int i = 1; i < 6; i++) {
-      final x = w * (i / 6);
-      final y = h * (i / 6);
-      canvas.drawLine(Offset(x, 0), Offset(x, h), gridPaint);
-      canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
-    }
-
-    final landFill = Paint()
-      ..color = isDark
-          ? const Color(0xFF193256)
-          : Colors.white.withValues(alpha: 0.96)
-      ..style = PaintingStyle.fill;
-
-    final landStroke = Paint()
-      ..color = isDark
-          ? AppColors.royalBlueLight.withValues(alpha: 0.25)
-          : AppColors.royalBlue.withValues(alpha: 0.16)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-
-    // Stylized Eurasia + Europe + North Africa + Japan shapes inside viewport
-    final europe = Path()
-      ..moveTo(w * 0.07, h * 0.56)
-      ..quadraticBezierTo(w * 0.12, h * 0.34, w * 0.22, h * 0.24)
-      ..quadraticBezierTo(w * 0.29, h * 0.10, w * 0.40, h * 0.18)
-      ..lineTo(w * 0.72, h * 0.15)
-      ..quadraticBezierTo(w * 0.88, h * 0.22, w * 0.86, h * 0.42)
-      ..quadraticBezierTo(w * 0.82, h * 0.62, w * 0.70, h * 0.72)
-      ..quadraticBezierTo(w * 0.60, h * 0.66, w * 0.50, h * 0.58)
-      ..quadraticBezierTo(w * 0.36, h * 0.52, w * 0.26, h * 0.55)
-      ..quadraticBezierTo(w * 0.14, h * 0.60, w * 0.07, h * 0.56)
-      ..close();
-
-    final northAfrica = Path()
-      ..moveTo(w * 0.05, h * 0.68)
-      ..quadraticBezierTo(w * 0.16, h * 0.63, w * 0.32, h * 0.69)
-      ..quadraticBezierTo(w * 0.40, h * 0.78, w * 0.42, h * 0.98)
-      ..lineTo(w * 0.02, h * 0.98)
-      ..close();
-
-    final japan = Path()
-      ..moveTo(w * 0.89, h * 0.48)
-      ..quadraticBezierTo(w * 0.94, h * 0.53, w * 0.91, h * 0.68)
-      ..quadraticBezierTo(w * 0.86, h * 0.66, w * 0.89, h * 0.48)
-      ..close();
-
-    for (final path in [europe, northAfrica, japan]) {
-      canvas.drawPath(path, landFill);
-      canvas.drawPath(path, landStroke);
-    }
-
-    // Subtle connecting travel arc between featured hubs
-    final routePaint = Paint()
-      ..color = (isDark ? AppColors.royalBlueLight : AppColors.royalBlue)
-          .withValues(alpha: 0.32)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6;
-
-    final arc1 = Path()
-      ..moveTo(w * 0.09, h * 0.54)
-      ..quadraticBezierTo(w * 0.16, h * 0.30, w * 0.22, h * 0.21);
-    final arc2 = Path()
-      ..moveTo(w * 0.09, h * 0.54)
-      ..quadraticBezierTo(w * 0.50, h * 0.14, w * 0.90, h * 0.62);
-    canvas.drawPath(arc1, routePaint);
-    canvas.drawPath(arc2, routePaint);
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      decoration: BoxDecoration(
+        color: highlighted
+            ? context.accentColor
+            : context.surfaceColor.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: highlighted ? context.accentColor : context.hairlineColor,
+        ),
+        boxShadow: highlighted
+            ? AppSpacing.accentGlow(alpha: 0.28)
+            : AppSpacing.cardShadow(context),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      ),
+    );
   }
+}
+
+class _MapIconBtn extends StatelessWidget {
+  const _MapIconBtn({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color? color;
 
   @override
-  bool shouldRepaint(covariant _BlueWorldMapPainter oldDelegate) =>
-      oldDelegate.isDark != isDark;
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 38,
+          child: Icon(
+            icon,
+            size: 19,
+            color: color ?? context.inkPrimary,
+          ),
+        ),
+      ),
+    );
+  }
 }

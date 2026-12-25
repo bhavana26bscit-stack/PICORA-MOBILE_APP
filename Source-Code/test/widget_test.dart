@@ -389,6 +389,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('PHOTO ATLAS'), findsOneWidget);
+      expect(find.byTooltip('Zoom in'), findsOneWidget);
+      expect(find.byTooltip('Zoom out'), findsOneWidget);
+      expect(find.byTooltip('Current location'), findsOneWidget);
+      expect(find.byTooltip('Show all destinations'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
