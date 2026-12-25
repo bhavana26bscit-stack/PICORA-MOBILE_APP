@@ -4,12 +4,12 @@ import 'package:provider/provider.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/picora_bottom_nav.dart';
-import 'features/albums/albums_screen.dart';
-import 'features/create/import_photo_sheet.dart';
 import 'features/discover/discover_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/map/map_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/profile_screen.dart';
+import 'features/saved/saved_screen.dart';
 import 'state/picora_controller.dart';
 
 class PicoraApp extends StatelessWidget {
@@ -64,14 +64,14 @@ class _PicoraShellState extends State<_PicoraShell> {
         children: [
           HomeScreen(onOpenSearch: () => setState(() => _tabIndex = 1)),
           const DiscoverScreen(),
-          const AlbumsScreen(),
+          const MapScreen(),
+          const SavedScreen(),
           const ProfileScreen(),
         ],
       ),
       bottomNavigationBar: PicoraBottomNav(
         currentIndex: _tabIndex,
         onSelect: (index) => setState(() => _tabIndex = index),
-        onCreateTap: () => showImportPhotoSheet(context),
       ),
     );
   }

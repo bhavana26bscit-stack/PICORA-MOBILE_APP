@@ -102,7 +102,7 @@ void main() {
       expect(find.text('Recent Captures'), findsOneWidget);
     });
 
-    testWidgets('navigates across Feed, Discover, Albums, and Profile tabs',
+    testWidgets('navigates across Home, Explore, Map, Saved, and Profile tabs',
         (tester) async {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1.0;
@@ -113,21 +113,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Your visual journal'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Explore'), findsWidgets);
+      expect(find.text('Map'), findsWidgets);
+      expect(find.text('Saved'), findsWidgets);
+      expect(find.text('Profile'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.byIcon(Icons.search_rounded),
+        matching: find.byIcon(Icons.explore_outlined),
       ));
       await tester.pumpAndSettle();
       expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.byIcon(Icons.photo_library_outlined),
+        matching: find.byIcon(Icons.map_outlined),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('LIBRARY'), findsOneWidget);
-      expect(find.text('Favorites'), findsWidgets);
+      expect(find.text('PHOTO ATLAS'), findsOneWidget);
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.byIcon(Icons.bookmark_border_rounded),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('YOUR LIBRARY'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),

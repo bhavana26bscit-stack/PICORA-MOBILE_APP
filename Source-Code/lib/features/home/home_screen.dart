@@ -11,6 +11,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/picora_motion.dart';
 import '../../state/picora_controller.dart';
+import '../create/import_photo_sheet.dart';
 import 'widgets/featured_carousel.dart';
 import 'widgets/photo_masonry_card.dart';
 
@@ -77,6 +78,13 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   _HeaderIconButton(
+                    icon: Icons.add_rounded,
+                    tooltip: 'Add photo',
+                    highlight: true,
+                    onTap: () => showImportPhotoSheet(context),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  _HeaderIconButton(
                     icon: ctrl.compactGrid
                         ? Icons.view_agenda_outlined
                         : Icons.grid_view_rounded,
@@ -86,7 +94,7 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   _HeaderIconButton(
                     icon: Icons.search_rounded,
-                    tooltip: 'Search library',
+                    tooltip: 'Explore library',
                     onTap: onOpenSearch,
                   ),
                 ],
@@ -336,11 +344,13 @@ class _HeaderIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.highlight = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -349,18 +359,28 @@ class _HeaderIconButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: AppSpacing.cardShadow(context),
+          boxShadow: highlight
+              ? AppSpacing.accentGlow(alpha: 0.25)
+              : AppSpacing.cardShadow(context),
         ),
         child: Material(
-          color: context.surfaceColor,
-          shape: CircleBorder(side: BorderSide(color: context.hairlineColor)),
+          color: highlight ? context.accentColor : context.surfaceColor,
+          shape: CircleBorder(
+            side: highlight
+                ? BorderSide.none
+                : BorderSide(color: context.hairlineColor),
+          ),
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
             child: SizedBox(
               width: 40,
               height: 40,
-              child: Icon(icon, size: 19, color: context.inkPrimary),
+              child: Icon(
+                icon,
+                size: 19,
+                color: highlight ? Colors.white : context.inkPrimary,
+              ),
             ),
           ),
         ),

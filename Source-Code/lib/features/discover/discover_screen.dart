@@ -65,7 +65,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     Text('EXPLORE ARCHIVE', style: AppTypography.eyebrow(context)),
                     const SizedBox(height: 6),
                     Text(
-                      'Discover',
+                      'Explore',
                       style: AppTypography.editorialDisplay(context.inkPrimary),
                     ),
                     const SizedBox(height: AppSpacing.md),

@@ -4,18 +4,45 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Floating porcelain-white / midnight-sapphire bottom navigation pill with glowing blue action button.
+/// Modern floating 5-tab bottom navigation bar with distinct icons & labels:
+/// Home, Explore, Map, Saved, Profile.
 class PicoraBottomNav extends StatelessWidget {
   const PicoraBottomNav({
     super.key,
     required this.currentIndex,
     required this.onSelect,
-    required this.onCreateTap,
   });
 
   final int currentIndex;
   final ValueChanged<int> onSelect;
-  final VoidCallback onCreateTap;
+
+  static const List<_TabMeta> _tabs = [
+    _TabMeta(
+      label: 'Home',
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+    ),
+    _TabMeta(
+      label: 'Explore',
+      icon: Icons.explore_outlined,
+      activeIcon: Icons.explore_rounded,
+    ),
+    _TabMeta(
+      label: 'Map',
+      icon: Icons.map_outlined,
+      activeIcon: Icons.map_rounded,
+    ),
+    _TabMeta(
+      label: 'Saved',
+      icon: Icons.bookmark_border_rounded,
+      activeIcon: Icons.bookmark_rounded,
+    ),
+    _TabMeta(
+      label: 'Profile',
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -26,63 +53,53 @@ class PicoraBottomNav extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        16,
         0,
-        AppSpacing.lg,
+        16,
         bottomPadding > 0 ? bottomPadding + 6 : AppSpacing.md,
       ),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+          constraints: const BoxConstraints(maxWidth: 480),
           child: Container(
             height: 70,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(35),
+              borderRadius: BorderRadius.circular(28),
               border: Border.all(color: context.hairlineColor, width: 1),
               boxShadow: AppSpacing.floatingShadow(context),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _NavItem(
-                  icon: Icons.grid_view_outlined,
-                  activeIcon: Icons.grid_view_rounded,
-                  label: 'Feed',
-                  selected: currentIndex == 0,
-                  onTap: () => onSelect(0),
-                ),
-                _NavItem(
-                  icon: Icons.search_rounded,
-                  activeIcon: Icons.search_rounded,
-                  label: 'Discover',
-                  selected: currentIndex == 1,
-                  onTap: () => onSelect(1),
-                ),
-                _CreateButton(onTap: onCreateTap),
-                _NavItem(
-                  icon: Icons.photo_library_outlined,
-                  activeIcon: Icons.photo_library_rounded,
-                  label: 'Albums',
-                  selected: currentIndex == 2,
-                  onTap: () => onSelect(2),
-                ),
-                _NavItem(
-                  icon: Icons.person_outline_rounded,
-                  activeIcon: Icons.person_rounded,
-                  label: 'Profile',
-                  selected: currentIndex == 3,
-                  onTap: () => onSelect(3),
-                ),
-              ],
+              children: List.generate(_tabs.length, (index) {
+                final tab = _tabs[index];
+                return _NavItem(
+                  icon: tab.icon,
+                  activeIcon: tab.activeIcon,
+                  label: tab.label,
+                  selected: currentIndex == index,
+                  onTap: () => onSelect(index),
+                );
+              }),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _TabMeta {
+  const _TabMeta({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
 }
 
 class _NavItem extends StatelessWidget {
@@ -110,9 +127,9 @@ class _NavItem extends StatelessWidget {
           HapticFeedback.selectionClick();
           onTap();
         },
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -128,13 +145,17 @@ class _NavItem extends StatelessWidget {
                   color: selected ? context.accentSoftColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
                 ),
-                child: Icon(
-                  selected ? activeIcon : icon,
-                  size: 21,
-                  color: color,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(
+                    selected ? activeIcon : icon,
+                    key: ValueKey(selected),
+                    size: 21,
+                    color: color,
+                  ),
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
                 label,
                 maxLines: 1,
@@ -146,50 +167,6 @@ class _NavItem extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CreateButton extends StatefulWidget {
-  const _CreateButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  State<_CreateButton> createState() => _CreateButtonState();
-}
-
-class _CreateButtonState extends State<_CreateButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: () {
-          HapticFeedback.lightImpact();
-          widget.onTap();
-        },
-        child: AnimatedScale(
-          scale: _pressed ? 0.92 : 1.0,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutCubic,
-          child: Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              gradient: AppColors.brandGradient,
-              shape: BoxShape.circle,
-              boxShadow: AppSpacing.accentGlow(alpha: 0.34),
-            ),
-            child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
           ),
         ),
       ),
