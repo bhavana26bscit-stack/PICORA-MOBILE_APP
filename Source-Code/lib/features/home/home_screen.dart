@@ -189,9 +189,9 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    // Interactive Search Bar inside welcome hero
+                    // Interactive Global Search Bar inside welcome hero
                     GestureDetector(
-                      onTap: onOpenSearch,
+                      onTap: () => AppRouter.openGlobalSearch(context),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,

@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:picora/app.dart';
+import 'package:picora/core/localization/app_localizations.dart';
 import 'package:picora/core/widgets/film_filter_matrix.dart';
 import 'package:picora/core/widgets/picora_bottom_nav.dart';
 import 'package:picora/data/models/photo_edit_params.dart';
 import 'package:picora/data/repositories/picora_storage.dart';
 import 'package:picora/data/repositories/sample_gallery_data.dart';
+import 'package:picora/data/services/global_search_service.dart';
 import 'package:picora/data/services/local_auth_service.dart';
 import 'package:picora/state/picora_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -618,6 +620,93 @@ void main() {
       await tester.tap(find.text('Explore Destinations'));
       await tester.pumpAndSettle();
       expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
+    });
+
+    test('global search ranks destinations, categories, albums, and localized names', () {
+      final photos = SampleGalleryData.initialPhotos();
+      final albums = SampleGalleryData.initialAlbums();
+
+      final santorini = GlobalSearchService.search(
+        query: 'Santorini',
+        photos: photos,
+        albums: albums,
+        tr: const AppLocalizations('en'),
+      );
+      expect(santorini.destinations, isNotEmpty);
+      expect(santorini.destinations.first.photo.location, contains('Santorini'));
+      expect(santorini.albums, isNotEmpty); // matches "Blue Horizons" subtitle
+
+      final coast = GlobalSearchService.search(
+        query: 'Coast',
+        photos: photos,
+        albums: albums,
+        tr: const AppLocalizations('en'),
+      );
+      expect(coast.categories.any((c) => c.key == 'Coast'), isTrue);
+      expect(coast.destinations.length, greaterThanOrEqualTo(3));
+
+      // Cross-language search works in Tamil too
+      final tamilCoast = GlobalSearchService.search(
+        query: 'கடற்கரை',
+        photos: photos,
+        albums: albums,
+        tr: const AppLocalizations('ta'),
+      );
+      expect(tamilCoast.categories.any((c) => c.key == 'Coast'), isTrue);
+      expect(tamilCoast.destinations, isNotEmpty);
+
+      final none = GlobalSearchService.search(
+        query: 'zzzznotaplace',
+        photos: photos,
+        albums: albums,
+        tr: const AppLocalizations('en'),
+      );
+      expect(none.isEmpty, isTrue);
+    });
+
+    testWidgets('global search opens from Home, displays results, and opens details',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      // Open Global Search from Home search bar
+      await tester.tap(find.text('Search destinations, places, stories…'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Popular Searches'), findsOneWidget);
+      expect(find.text('Browse Categories'), findsOneWidget);
+      expect(find.text('Trending Destinations'), findsOneWidget);
+
+      // Search "Coast" to surface both category + destination matches
+      await tester.enterText(find.byType(TextField), 'Coast');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Categories'), findsWidgets);
+      expect(find.text('Destinations & Places'), findsOneWidget);
+      expect(find.text('Aegean Blue Domes'), findsOneWidget);
+
+      // Filter scope chip to Categories
+      await tester.tap(find.textContaining('Categories ('));
+      await tester.pumpAndSettle();
+      expect(find.text('Destinations & Places'), findsNothing);
+
+      // Switch back to All and open a destination detail page
+      await tester.tap(find.textContaining('All ('));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Aegean Blue Domes'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('About this Place'), findsOneWidget);
+      expect(find.text('Photography Tip & Gear'), findsOneWidget);
     });
   });
 }

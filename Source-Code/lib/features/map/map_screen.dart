@@ -317,6 +317,15 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                       ],
                     ),
                   ),
+                  IconButton(
+                    tooltip: context.tr.globalSearchTitle,
+                    onPressed: () => AppRouter.openGlobalSearch(context),
+                    icon: Icon(
+                      Icons.search_rounded,
+                      color: context.accentColor,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 11,

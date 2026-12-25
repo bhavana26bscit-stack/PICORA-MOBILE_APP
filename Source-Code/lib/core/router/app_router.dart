@@ -4,6 +4,7 @@ import '../../data/models/album_collection.dart';
 import '../../features/albums/album_detail_screen.dart';
 import '../../features/discover/place_detail_screen.dart';
 import '../../features/photo_detail/photo_detail_screen.dart';
+import '../../features/search/global_search_screen.dart';
 import '../../features/studio/photo_studio_screen.dart';
 
 /// Centralized navigation helpers with smooth editorial transitions.
@@ -59,6 +60,18 @@ abstract final class AppRouter {
   static Future<void> openPlaceDetail(BuildContext context, String photoId) {
     return Navigator.of(context).push(
       _fadeSlideRoute(PlaceDetailScreen(photoId: photoId)),
+    );
+  }
+
+  static Future<void> openGlobalSearch(
+    BuildContext context, {
+    String initialQuery = '',
+  }) {
+    return Navigator.of(context).push(
+      _fadeSlideRoute(
+        GlobalSearchScreen(initialQuery: initialQuery),
+        duration: const Duration(milliseconds: 260),
+      ),
     );
   }
 

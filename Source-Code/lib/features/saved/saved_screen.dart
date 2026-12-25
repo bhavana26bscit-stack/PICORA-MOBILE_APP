@@ -268,6 +268,14 @@ class _SavedScreenState extends State<SavedScreen> {
                       ),
                     ),
                     IconButton(
+                      tooltip: context.tr.globalSearchTitle,
+                      onPressed: () => AppRouter.openGlobalSearch(context),
+                      icon: Icon(
+                        Icons.search_rounded,
+                        color: context.accentColor,
+                      ),
+                    ),
+                    IconButton(
                       tooltip: 'Recently Deleted',
                       onPressed: () => AppRouter.openAlbumDetail(
                         context,

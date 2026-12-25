@@ -456,6 +456,55 @@ class AppLocalizations {
         'மொழி ${lang.nativeName} ஆக மாற்றப்பட்டது',
         'भाषा बदलकर ${lang.nativeName} कर दी गई',
       );
+
+  // --- Global Search ---
+  String get globalSearchTitle => _pick('Search', 'தேடல்', 'खोज');
+  String get globalSearchHint => _pick(
+        'Search destinations, categories, places…',
+        'இடங்கள், வகைகள், பகுதிகளைத் தேடுங்கள்…',
+        'गंतव्य, श्रेणियाँ और स्थान खोजें…',
+      );
+  String get searchScopeAll => _pick('All', 'அனைத்தும்', 'सभी');
+  String get searchScopeDestinations => _pick('Places', 'இடங்கள்', 'स्थान');
+  String get searchScopeCategories => _pick('Categories', 'வகைகள்', 'श्रेणियाँ');
+  String get searchScopeAlbums => _pick('Albums', 'ஆல்பங்கள்', 'एल्बम');
+  String get recentSearches =>
+      _pick('Recent Searches', 'சமீபத்திய தேடல்கள்', 'हाल की खोजें');
+  String get popularSearches =>
+      _pick('Popular Searches', 'பிரபல தேடல்கள்', 'लोकप्रिय खोजें');
+  String get browseCategories =>
+      _pick('Browse Categories', 'வகைகளைக் காண்க', 'श्रेणियाँ देखें');
+  String get matchingCategories =>
+      _pick('Categories', 'பொருந்தும் வகைகள்', 'मिलती श्रेणियाँ');
+  String get matchingPlaces =>
+      _pick('Destinations & Places', 'இடங்கள் & பகுதிகள்', 'गंतव्य और स्थान');
+  String get matchingAlbums =>
+      _pick('Collections', 'தொகுப்புகள்', 'कलेक्शन');
+  String get noSearchResults =>
+      _pick('No results found', 'முடிவுகள் ஏதுமில்லை', 'कोई परिणाम नहीं मिला');
+  String noSearchResultsMsg(String q) => _pick(
+        'We couldn\'t find destinations, categories, or places matching "$q".',
+        '"$q" உடன் பொருந்தும் இடங்கள் அல்லது வகைகள் எதுவும் இல்லை.',
+        '"$q" से मेल खाने वाले कोई स्थान या श्रेणियाँ नहीं मिलीं।',
+      );
+  String searchResultsCount(int n) => _pick(
+        '$n ${n == 1 ? 'result' : 'results'}',
+        '$n முடிவுகள்',
+        '$n परिणाम',
+      );
+  String get trendingDestinations =>
+      _pick('Trending Destinations', 'பிரபலமான இடங்கள்', 'ट्रेंडिंग गंतव्य');
+  String get clearSearch => _pick('Clear search', 'தேடலை அழி', 'खोज साफ़ करें');
+  String matchedIn(String field) => switch (field) {
+        'title' => _pick('Title', 'தலைப்பு', 'शीर्षक'),
+        'location' => _pick('Place', 'இடம்', 'स्थान'),
+        'category' => _pick('Category', 'வகை', 'श्रेणी'),
+        'mood' => _pick('Mood', 'மனநிலை', 'मूड'),
+        'highlight' => _pick('Highlight', 'சிறப்பு', 'आकर्षण'),
+        'story' => _pick('Story', 'கதை', 'कहानी'),
+        'gear' => _pick('Camera', 'கேமரா', 'कैमरा'),
+        _ => _pick('Match', 'பொருத்தம்', 'मेल'),
+      };
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
