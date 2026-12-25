@@ -16,12 +16,14 @@ class PhotoMasonryCard extends StatelessWidget {
     required this.onTap,
     required this.onFavoriteTap,
     this.compact = false,
+    this.heroTagPrefix = 'photo',
   });
 
   final PhotoItem photo;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
   final bool compact;
+  final String? heroTagPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +38,12 @@ class PhotoMasonryCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Hero(
-              tag: 'photo-${photo.id}',
-              child: PhotoImage(photo: photo),
-            ),
+            heroTagPrefix != null
+                ? Hero(
+                    tag: '$heroTagPrefix-${photo.id}',
+                    child: PhotoImage(photo: photo),
+                  )
+                : PhotoImage(photo: photo),
             if (photo.edits.isEdited)
               Positioned(
                 top: 8,

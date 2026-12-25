@@ -353,6 +353,7 @@ class _SavedScreenState extends State<SavedScreen> {
               offsetY: 14,
               child: PhotoMasonryCard(
                 photo: photo,
+                heroTagPrefix: 'saved',
                 onTap: () => AppRouter.openPhotoDetail(
                   context,
                   photoIds: photos.map((p) => p.id).toList(),

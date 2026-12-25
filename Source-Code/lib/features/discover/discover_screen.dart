@@ -1,4 +1,4 @@
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,11 +8,15 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/photo_image.dart';
 import '../../core/widgets/picora_motion.dart';
+import '../../data/models/photo_item.dart';
 import '../../state/picora_controller.dart';
-import '../home/widgets/photo_masonry_card.dart';
+import 'place_detail_screen.dart';
 
-/// Clean blue-and-white search & visual filter screen with elevated filter card.
+/// Rich blue-and-white Explore page where users discover places & destinations
+/// with live search, category pills, collapsible color/mood filters, sort mode,
+/// editorial destination image cards, and detailed Place Information views.
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -22,6 +26,19 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final _searchCtrl = TextEditingController();
+  String _selectedCategory = 'All';
+  String _sortBy = 'Top Rated'; // 'Top Rated' | 'Newest' | 'A–Z'
+  bool _filtersExpanded = false;
+
+  static const Map<String, IconData> _categoryIcons = {
+    'All': Icons.apps_rounded,
+    'Architecture': Icons.account_balance_outlined,
+    'Coast': Icons.waves_rounded,
+    'Street': Icons.directions_walk_rounded,
+    'Still Life': Icons.local_florist_outlined,
+    'Landscape': Icons.terrain_outlined,
+    'Interiors': Icons.chair_outlined,
+  };
 
   @override
   void dispose() {
@@ -35,19 +52,54 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     ctrl.setSearchQuery(value);
   }
 
+  void _resetAll(PicoraController ctrl) {
+    _searchCtrl.clear();
+    setState(() => _selectedCategory = 'All');
+    ctrl.clearDiscoverFilters();
+  }
+
+  List<PhotoItem> _filteredAndSorted(PicoraController ctrl) {
+    var list = ctrl.discoverFilteredPhotos;
+    if (_selectedCategory != 'All') {
+      list = list
+          .where(
+            (p) => p.category.toLowerCase() == _selectedCategory.toLowerCase(),
+          )
+          .toList();
+    }
+    final sorted = [...list];
+    switch (_sortBy) {
+      case 'Top Rated':
+        sorted.sort(
+          (a, b) => PlaceMetadata.forPhoto(b)
+              .rating
+              .compareTo(PlaceMetadata.forPhoto(a).rating),
+        );
+      case 'A–Z':
+        sorted.sort((a, b) => a.title.compareTo(b.title));
+      default:
+        sorted.sort((a, b) => b.capturedAt.compareTo(a.capturedAt));
+    }
+    return sorted;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ctrl = context.watch<PicoraController>();
-    final results = ctrl.discoverFilteredPhotos;
-    final hasFilters = ctrl.searchQuery.trim().isNotEmpty ||
-        ctrl.activeMoodFilter != null ||
-        ctrl.activeToneHex != null;
+    final results = _filteredAndSorted(ctrl);
+    final activeExtraCount =
+        (ctrl.activeMoodFilter != null ? 1 : 0) +
+        (ctrl.activeToneHex != null ? 1 : 0);
+    final hasAnyFilter = ctrl.searchQuery.trim().isNotEmpty ||
+        _selectedCategory != 'All' ||
+        activeExtraCount > 0;
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
+        // Header + Search + Filter Toggle
         SliverToBoxAdapter(
           child: SafeArea(
             bottom: false,
@@ -57,7 +109,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   AppSpacing.pageGutter,
                   AppSpacing.lg,
                   AppSpacing.pageGutter,
-                  AppSpacing.md,
+                  AppSpacing.sm,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,31 +120,134 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       'Explore',
                       style: AppTypography.editorialDisplay(context.inkPrimary),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Discover inspiring destinations, hidden lanes, and light notes.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                     const SizedBox(height: AppSpacing.md),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                        boxShadow: AppSpacing.cardShadow(context),
-                      ),
-                      child: TextField(
-                        controller: _searchCtrl,
-                        onChanged: ctrl.setSearchQuery,
-                        onSubmitted: ctrl.commitRecentSearch,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          hintText: 'Search places, cameras, film stocks, moods…',
-                          prefixIcon: Icon(
-                            Icons.search_rounded,
-                            color: context.accentColor,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.inputRadius,
+                              ),
+                              boxShadow: AppSpacing.cardShadow(context),
+                            ),
+                            child: TextField(
+                              controller: _searchCtrl,
+                              onChanged: (v) {
+                                ctrl.setSearchQuery(v);
+                                setState(() {});
+                              },
+                              onSubmitted: ctrl.commitRecentSearch,
+                              textInputAction: TextInputAction.search,
+                              decoration: InputDecoration(
+                                hintText: 'Search destinations, cities, moods…',
+                                prefixIcon: Icon(
+                                  Icons.search_rounded,
+                                  color: context.accentColor,
+                                ),
+                                suffixIcon: _searchCtrl.text.isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 19,
+                                        ),
+                                        onPressed: () {
+                                          _applyQuery(ctrl, '');
+                                          setState(() {});
+                                        },
+                                      )
+                                    : null,
+                              ),
+                            ),
                           ),
-                          suffixIcon: _searchCtrl.text.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(Icons.close_rounded, size: 19),
-                                  onPressed: () => _applyQuery(ctrl, ''),
-                                )
-                              : null,
                         ),
-                      ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Tooltip(
+                          message: 'Tone & mood filters',
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.inputRadius,
+                              ),
+                              boxShadow: _filtersExpanded || activeExtraCount > 0
+                                  ? AppSpacing.accentGlow(alpha: 0.25)
+                                  : AppSpacing.cardShadow(context),
+                            ),
+                            child: Material(
+                              color: _filtersExpanded || activeExtraCount > 0
+                                  ? context.accentColor
+                                  : context.surfaceColor,
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.inputRadius,
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(
+                                  AppSpacing.inputRadius,
+                                ),
+                                onTap: () => setState(
+                                  () => _filtersExpanded = !_filtersExpanded,
+                                ),
+                                child: Container(
+                                  width: 50,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      AppSpacing.inputRadius,
+                                    ),
+                                    border: Border.all(
+                                      color: _filtersExpanded ||
+                                              activeExtraCount > 0
+                                          ? context.accentColor
+                                          : context.hairlineColor,
+                                    ),
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.tune_rounded,
+                                        size: 20,
+                                        color: _filtersExpanded ||
+                                                activeExtraCount > 0
+                                            ? Colors.white
+                                            : context.inkPrimary,
+                                      ),
+                                      if (activeExtraCount > 0)
+                                        Positioned(
+                                          top: 8,
+                                          right: 8,
+                                          child: Container(
+                                            width: 14,
+                                            height: 14,
+                                            decoration: const BoxDecoration(
+                                              color: Colors.white,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                '$activeExtraCount',
+                                                style: TextStyle(
+                                                  fontSize: 9,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: context.accentColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -100,147 +255,195 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
           ),
         ),
-        if (ctrl.recentSearches.isNotEmpty && !hasFilters)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pageGutter,
-                AppSpacing.xxs,
-                AppSpacing.pageGutter,
-                AppSpacing.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Recent Searches',
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: ctrl.recentSearches
-                        .map(
-                          (item) => InputChip(
-                            label: Text(item),
-                            avatar: Icon(
-                              Icons.history_rounded,
-                              size: 15,
-                              color: context.accentColor,
-                            ),
-                            onPressed: () => _applyQuery(ctrl, item),
-                            onDeleted: () => ctrl.removeRecentSearch(item),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        // Category filter chips
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.pageGutter,
-              AppSpacing.xxs,
-              AppSpacing.pageGutter,
-              AppSpacing.md,
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: context.surfaceColor,
-                borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                border: Border.all(color: context.hairlineColor),
-                boxShadow: AppSpacing.cardShadow(context),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Filter by Color Tone',
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: AppColors.tonePalette.map((color) {
-                      final hex = color.toARGB32();
-                      final selected = ctrl.activeToneHex == hex;
-                      return GestureDetector(
-                        onTap: () => ctrl.toggleToneFilter(hex),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selected
-                                  ? context.inkPrimary
-                                  : Colors.white.withValues(alpha: 0.7),
-                              width: selected ? 3 : 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: color.withValues(alpha: selected ? 0.45 : 0.2),
-                                blurRadius: selected ? 12 : 6,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: selected
-                              ? const Icon(Icons.check_rounded,
-                                  color: Colors.white, size: 17)
-                              : null,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Mood & Light',
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: AppConstants.moodTags.map((mood) {
-                      final selected = ctrl.activeMoodFilter == mood;
-                      return FilterChip(
-                        label: Text(mood),
-                        selected: selected,
-                        showCheckmark: false,
-                        selectedColor: context.accentColor,
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: selected ? Colors.white : context.inkSecondary,
-                        ),
-                        side: BorderSide(
-                          color: selected
-                              ? context.accentColor
-                              : context.hairlineColor,
-                        ),
-                        backgroundColor: context.surfaceMutedColor,
-                        onSelected: (_) => ctrl.toggleMoodFilter(mood),
-                      );
-                    }).toList(),
-                  ),
-                ],
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: SizedBox(
+              height: 42,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageGutter,
+                ),
+                itemCount: AppConstants.photoCategories.length,
+                separatorBuilder: (ctx, i) => const SizedBox(width: AppSpacing.xs),
+                itemBuilder: (context, index) {
+                  final cat = AppConstants.photoCategories[index];
+                  final selected = _selectedCategory == cat;
+                  return ChoiceChip(
+                    avatar: Icon(
+                      _categoryIcons[cat] ?? Icons.place_outlined,
+                      size: 16,
+                      color: selected ? Colors.white : context.accentColor,
+                    ),
+                    label: Text(cat),
+                    selected: selected,
+                    showCheckmark: false,
+                    labelStyle: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Colors.white : context.inkPrimary,
+                    ),
+                    selectedColor: context.accentColor,
+                    backgroundColor: context.surfaceColor,
+                    side: BorderSide(
+                      color: selected
+                          ? context.accentColor
+                          : context.hairlineColor,
+                    ),
+                    onSelected: (_) => setState(() => _selectedCategory = cat),
+                  );
+                },
               ),
             ),
           ),
         ),
+        // Collapsible advanced Tone & Mood filters card
+        SliverToBoxAdapter(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            child: !_filtersExpanded
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageGutter,
+                      AppSpacing.xs,
+                      AppSpacing.pageGutter,
+                      AppSpacing.sm,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: context.surfaceColor,
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                        border: Border.all(color: context.hairlineColor),
+                        boxShadow: AppSpacing.cardShadow(context),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Color Tone',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.xs,
+                            children: AppColors.tonePalette.map((color) {
+                              final hex = color.toARGB32();
+                              final selected = ctrl.activeToneHex == hex;
+                              return GestureDetector(
+                                onTap: () => ctrl.toggleToneFilter(hex),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: selected
+                                          ? context.inkPrimary
+                                          : Colors.white.withValues(alpha: 0.7),
+                                      width: selected ? 3 : 2,
+                                    ),
+                                  ),
+                                  child: selected
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          color: Colors.white,
+                                          size: 16,
+                                        )
+                                      : null,
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'Mood & Light',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: AppConstants.moodTags.map((mood) {
+                              final selected = ctrl.activeMoodFilter == mood;
+                              return FilterChip(
+                                label: Text(mood),
+                                selected: selected,
+                                showCheckmark: false,
+                                selectedColor: context.accentColor,
+                                labelStyle: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: selected
+                                      ? Colors.white
+                                      : context.inkSecondary,
+                                ),
+                                side: BorderSide(
+                                  color: selected
+                                      ? context.accentColor
+                                      : context.hairlineColor,
+                                ),
+                                backgroundColor: context.surfaceMutedColor,
+                                onSelected: (_) => ctrl.toggleMoodFilter(mood),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+        ),
+        // Recent searches when idle
+        if (ctrl.recentSearches.isNotEmpty && !hasAnyFilter && !_filtersExpanded)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageGutter,
+                AppSpacing.xs,
+                AppSpacing.pageGutter,
+                AppSpacing.xs,
+              ),
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Trending:',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: context.inkMuted,
+                        ),
+                  ),
+                  ...ctrl.recentSearches.map(
+                    (item) => InputChip(
+                      label: Text(item, style: const TextStyle(fontSize: 11.5)),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        _applyQuery(ctrl, item);
+                        setState(() {});
+                      },
+                      onDeleted: () => ctrl.removeRecentSearch(item),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        // Results header + Sort dropdown pill
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.pageGutter,
-              AppSpacing.xs,
+              AppSpacing.md,
               AppSpacing.pageGutter,
               AppSpacing.sm,
             ),
@@ -248,39 +451,73 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    hasFilters
-                        ? '${results.length} matching frames'
-                        : 'All Archive Frames',
+                    hasAnyFilter
+                        ? '${results.length} destinations found'
+                        : 'Destinations & Places',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                if (hasFilters)
+                if (hasAnyFilter)
                   TextButton(
-                    onPressed: () {
-                      _searchCtrl.clear();
-                      ctrl.clearDiscoverFilters();
-                    },
-                    child: const Text('Clear all'),
+                    onPressed: () => _resetAll(ctrl),
+                    child: const Text('Clear'),
                   ),
+                PopupMenuButton<String>(
+                  initialValue: _sortBy,
+                  onSelected: (v) => setState(() => _sortBy = v),
+                  itemBuilder: (ctx) => const [
+                    PopupMenuItem(value: 'Top Rated', child: Text('Top Rated')),
+                    PopupMenuItem(value: 'Newest', child: Text('Newest')),
+                    PopupMenuItem(value: 'A–Z', child: Text('Name (A–Z)')),
+                  ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.surfaceColor,
+                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      border: Border.all(color: context.hairlineColor),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.swap_vert_rounded,
+                          size: 15,
+                          color: context.accentColor,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _sortBy,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: context.inkPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
         ),
+        // Attractive destination image cards list
         if (results.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.search_off_rounded,
-              title: 'No matching frames',
+              icon: Icons.travel_explore_rounded,
+              title: 'No matching destinations',
               message:
-                  'Try broadening your search keywords or resetting mood and color filters.',
+                  'Try another search term or clear your category, mood, and tone filters.',
               actionLabel: 'Reset filters',
-              onAction: () {
-                _searchCtrl.clear();
-                ctrl.clearDiscoverFilters();
-              },
+              onAction: () => _resetAll(ctrl),
             ),
           )
         else
@@ -291,23 +528,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               AppSpacing.pageGutter,
               AppSpacing.bottomNavInset,
             ),
-            sliver: SliverMasonryGrid.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: AppSpacing.md,
-              crossAxisSpacing: 14,
-              childCount: results.length,
+            sliver: SliverList.separated(
+              itemCount: results.length,
+              separatorBuilder: (ctx, i) => const SizedBox(height: AppSpacing.md),
               itemBuilder: (context, index) {
                 final photo = results[index];
+                final meta = PlaceMetadata.forPhoto(photo);
                 return FadeSlideIn(
-                  delay: Duration(milliseconds: index.clamp(0, 5) * 40),
+                  delay: Duration(milliseconds: index.clamp(0, 4) * 45),
                   offsetY: 14,
-                  child: PhotoMasonryCard(
+                  child: _DestinationCard(
                     photo: photo,
-                    onTap: () => AppRouter.openPhotoDetail(
-                      context,
-                      photoIds: results.map((p) => p.id).toList(),
-                      initialIndex: index,
-                    ),
+                    meta: meta,
+                    onTap: () => AppRouter.openPlaceDetail(context, photo.id),
                     onFavoriteTap: () => ctrl.toggleFavorite(photo.id),
                   ),
                 );
@@ -315,6 +548,275 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _DestinationCard extends StatelessWidget {
+  const _DestinationCard({
+    required this.photo,
+    required this.meta,
+    required this.onTap,
+    required this.onFavoriteTap,
+  });
+
+  final PhotoItem photo;
+  final PlaceMetadata meta;
+  final VoidCallback onTap;
+  final VoidCallback onFavoriteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressableScale(
+      scaleFactor: 0.985,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: context.surfaceColor,
+          borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
+          border: Border.all(color: context.hairlineColor),
+          boxShadow: AppSpacing.cardShadow(context),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Full-bleed destination photograph
+            SizedBox(
+              height: 204,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Hero(
+                    tag: 'place-${photo.id}',
+                    child: PhotoImage(photo: photo),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.14),
+                          Colors.transparent,
+                          AppColors.navyShadow.withValues(alpha: 0.56),
+                        ],
+                        stops: const [0.0, 0.50, 1.0],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.royalBlue.withValues(alpha: 0.92),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.pillRadius),
+                      ),
+                      child: Text(
+                        photo.category.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Material(
+                      color: Colors.white.withValues(alpha: 0.94),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          onFavoriteTap();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(
+                            photo.isFavorite
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 17,
+                            color: photo.isFavorite
+                                ? AppColors.royalBlue
+                                : AppColors.lightInkSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14,
+                    bottom: 12,
+                    right: 14,
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.pillRadius),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 13.5,
+                                color: AppColors.amber,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${meta.rating} (${meta.reviews})',
+                                style: const TextStyle(
+                                  color: AppColors.lightInk,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.pillRadius),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.wb_twilight_rounded,
+                                size: 12,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                meta.lightWindow,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Destination details footer
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              photo.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 3),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  size: 14,
+                                  color: context.accentColor,
+                                ),
+                                const SizedBox(width: 3),
+                                Expanded(
+                                  child: Text(
+                                    photo.location,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.accentSoftColor,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.pillRadius),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Details',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: context.accentColor,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 14,
+                              color: context.accentColor,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    photo.caption,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

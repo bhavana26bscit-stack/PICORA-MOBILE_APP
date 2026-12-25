@@ -474,5 +474,47 @@ void main() {
       expect(find.text('Welcome back'), findsOneWidget);
       expect(ctrl.isSignedIn, isFalse);
     });
+
+    testWidgets('explore filters destinations and opens detailed place view',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.text('Explore'),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
+      expect(find.text('Destinations & Places'), findsOneWidget);
+
+      // Search for Kyoto
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Kyoto',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('1 destinations found'), findsOneWidget);
+      expect(find.text('Lanterns After Rain'), findsOneWidget);
+
+      // Open detailed place information screen
+      await tester.tap(find.text('Lanterns After Rain'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('About this Place'), findsOneWidget);
+      expect(find.text('Highlights'), findsOneWidget);
+      expect(find.text('Photography Tip & Gear'), findsOneWidget);
+      expect(find.text('Blue Hour'), findsOneWidget);
+    });
   });
 }

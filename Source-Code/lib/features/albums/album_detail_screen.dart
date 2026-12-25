@@ -295,6 +295,7 @@ class AlbumDetailScreen extends StatelessWidget {
                           final photo = photos[index];
                           return PhotoMasonryCard(
                             photo: photo,
+                            heroTagPrefix: 'album',
                             onTap: () => AppRouter.openPhotoDetail(
                               context,
                               photoIds: photos.map((p) => p.id).toList(),
