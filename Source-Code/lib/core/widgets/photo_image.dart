@@ -7,6 +7,7 @@ import '../../data/models/photo_edit_params.dart';
 import '../../data/models/photo_item.dart';
 import '../theme/app_colors.dart';
 import 'film_filter_matrix.dart';
+import 'picora_motion.dart';
 
 /// Unified image renderer supporting bundled assets, imported base64 photos,
 /// live GPU film color grading, and subtle radial darkroom vignette.
@@ -75,6 +76,7 @@ class _PhotoImageState extends State<PhotoImage> {
         _decodedBytes!,
         fit: widget.fit,
         gaplessPlayback: true,
+        frameBuilder: _buildFadeInFrame,
         errorBuilder: (ctx, err, stack) => _fallback(ctx),
       );
     } else if (widget.photo.assetPath != null) {
@@ -82,6 +84,7 @@ class _PhotoImageState extends State<PhotoImage> {
         widget.photo.assetPath!,
         fit: widget.fit,
         gaplessPlayback: true,
+        frameBuilder: _buildFadeInFrame,
         errorBuilder: (ctx, err, stack) => _fallback(ctx),
       );
     } else {
@@ -121,6 +124,28 @@ class _PhotoImageState extends State<PhotoImage> {
       return ClipRRect(borderRadius: widget.borderRadius!, child: image);
     }
     return image;
+  }
+
+  Widget _buildFadeInFrame(
+    BuildContext context,
+    Widget child,
+    int? frame,
+    bool wasSynchronouslyLoaded,
+  ) {
+    if (wasSynchronouslyLoaded) return child;
+    final loaded = frame != null;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (!loaded) const PicoraShimmerBox(loop: false),
+        AnimatedOpacity(
+          opacity: loaded ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          child: child,
+        ),
+      ],
+    );
   }
 
   Widget _fallback(BuildContext context) {

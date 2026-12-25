@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
+import '../router/app_router.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
@@ -87,6 +88,16 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: canvas,
       textTheme: textTheme,
       splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PicoraPageTransitionsBuilder(),
+          TargetPlatform.iOS: PicoraPageTransitionsBuilder(),
+          TargetPlatform.macOS: PicoraPageTransitionsBuilder(),
+          TargetPlatform.windows: PicoraPageTransitionsBuilder(),
+          TargetPlatform.linux: PicoraPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: PicoraPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: canvas,
         foregroundColor: ink,
@@ -174,6 +185,7 @@ abstract final class AppTheme {
           backgroundColor: scheme.primary,
           foregroundColor: Colors.white,
           elevation: 0,
+          animationDuration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
@@ -185,6 +197,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.primary,
           backgroundColor: surface,
+          animationDuration: const Duration(milliseconds: 180),
           side: BorderSide(color: border, width: 1.2),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           shape: RoundedRectangleBorder(
@@ -196,7 +209,14 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
+          animationDuration: const Duration(milliseconds: 160),
           textStyle: textTheme.labelLarge?.copyWith(fontSize: 13.5),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          animationDuration: const Duration(milliseconds: 160),
+          overlayColor: scheme.primary.withValues(alpha: 0.12),
         ),
       ),
       checkboxTheme: CheckboxThemeData(

@@ -174,14 +174,15 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                                       },
                                       child: Padding(
                                         padding: const EdgeInsets.all(6.5),
-                                        child: Icon(
-                                          photo.isFavorite
-                                              ? Icons.bookmark_rounded
-                                              : Icons.bookmark_border_rounded,
+                                        child: PicoraAnimatedIconToggle(
+                                          active: photo.isFavorite,
+                                          activeIcon: Icons.bookmark_rounded,
+                                          inactiveIcon:
+                                              Icons.bookmark_border_rounded,
                                           size: 16,
-                                          color: photo.isFavorite
-                                              ? AppColors.royalBlue
-                                              : AppColors.lightInkSecondary,
+                                          activeColor: AppColors.royalBlue,
+                                          inactiveColor:
+                                              AppColors.lightInkSecondary,
                                         ),
                                       ),
                                     ),

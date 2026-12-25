@@ -9,12 +9,51 @@ import '../../features/search/global_search_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/studio/photo_studio_screen.dart';
 
-/// Centralized navigation helpers with smooth editorial transitions.
+/// Shared lightweight editorial page transition used by both AppRouter and
+/// MaterialApp's global PageTransitionsTheme.
+class PicoraPageTransitionsBuilder extends PageTransitionsBuilder {
+  const PicoraPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final secondaryCurved = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.easeOutCubic,
+    );
+
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.03),
+          end: Offset.zero,
+        ).animate(curved),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 1.0, end: 0.985).animate(secondaryCurved),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Centralized navigation helpers with smooth, lightweight transitions.
 abstract final class AppRouter {
   static Route<T> _fadeSlideRoute<T>(Widget page, {Duration? duration}) {
     return PageRouteBuilder<T>(
-      transitionDuration: duration ?? const Duration(milliseconds: 300),
-      reverseTransitionDuration: const Duration(milliseconds: 240),
+      transitionDuration: duration ?? const Duration(milliseconds: 280),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, animation, secondaryAnimation) => page,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         final curved = CurvedAnimation(
@@ -22,14 +61,22 @@ abstract final class AppRouter {
           curve: Curves.easeOutCubic,
           reverseCurve: Curves.easeInCubic,
         );
+        final secondaryCurved = CurvedAnimation(
+          parent: secondaryAnimation,
+          curve: Curves.easeOutCubic,
+        );
         return FadeTransition(
           opacity: curved,
           child: SlideTransition(
             position: Tween<Offset>(
-              begin: const Offset(0, 0.035),
+              begin: const Offset(0, 0.03),
               end: Offset.zero,
             ).animate(curved),
-            child: child,
+            child: ScaleTransition(
+              scale:
+                  Tween<double>(begin: 1.0, end: 0.985).animate(secondaryCurved),
+              child: child,
+            ),
           ),
         );
       },
@@ -43,12 +90,24 @@ abstract final class AppRouter {
   }) {
     return Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 320),
-        reverseTransitionDuration: const Duration(milliseconds: 260),
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (context, animation, secondaryAnimation) =>
             PhotoDetailScreen(photoIds: photoIds, initialIndex: initialIndex),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.965, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
+        },
       ),
     );
   }
@@ -72,7 +131,7 @@ abstract final class AppRouter {
     return Navigator.of(context).push(
       _fadeSlideRoute(
         GlobalSearchScreen(initialQuery: initialQuery),
-        duration: const Duration(milliseconds: 260),
+        duration: const Duration(milliseconds: 250),
       ),
     );
   }
@@ -81,7 +140,7 @@ abstract final class AppRouter {
     return Navigator.of(context).push(
       _fadeSlideRoute(
         const NotificationsScreen(),
-        duration: const Duration(milliseconds: 280),
+        duration: const Duration(milliseconds: 260),
       ),
     );
   }
@@ -90,7 +149,7 @@ abstract final class AppRouter {
     return Navigator.of(context).push(
       _fadeSlideRoute(
         const SettingsScreen(),
-        duration: const Duration(milliseconds: 280),
+        duration: const Duration(milliseconds: 260),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/picora_motion.dart';
 import '../../data/services/media_import_service.dart';
 import '../../state/picora_controller.dart';
 
@@ -142,9 +143,16 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
           ),
           const SizedBox(height: 14),
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: CircularProgressIndicator()),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                PicoraShimmerBox(
+                  height: 140,
+                  width: double.infinity,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                const PicoraLoadingPulse(),
+              ],
             )
           else if (_importedBase64 != null)
             ClipRRect(

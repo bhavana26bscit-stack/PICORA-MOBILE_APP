@@ -111,7 +111,7 @@ class _PicoraAppState extends State<PicoraApp> {
             darkTheme: AppTheme.dark(),
             themeMode: ctrl.themeMode,
             home: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 520),
+              duration: const Duration(milliseconds: 340),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) {
@@ -142,29 +142,66 @@ class _PicoraShell extends StatefulWidget {
   State<_PicoraShell> createState() => _PicoraShellState();
 }
 
-class _PicoraShellState extends State<_PicoraShell> {
+class _PicoraShellState extends State<_PicoraShell>
+    with SingleTickerProviderStateMixin {
   int _tabIndex = 0;
+  int _slideDirection = 1;
+  late final AnimationController _tabAnim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1.0,
+  );
+  late final Animation<double> _tabFade = CurvedAnimation(
+    parent: _tabAnim,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void dispose() {
+    _tabAnim.dispose();
+    super.dispose();
+  }
+
+  void _selectTab(int nextIndex) {
+    if (nextIndex == _tabIndex) return;
+    setState(() {
+      _slideDirection = nextIndex > _tabIndex ? 1 : -1;
+      _tabIndex = nextIndex;
+    });
+    _tabAnim.forward(from: 0.0);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final slideOffset = Tween<Offset>(
+      begin: Offset(_slideDirection * 0.018, 0),
+      end: Offset.zero,
+    ).animate(_tabFade);
+
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _tabIndex,
-        children: [
-          HomeScreen(
-            onOpenSearch: () => setState(() => _tabIndex = 1),
-            onOpenMap: () => setState(() => _tabIndex = 2),
+      body: FadeTransition(
+        opacity: Tween<double>(begin: 0.86, end: 1.0).animate(_tabFade),
+        child: SlideTransition(
+          position: slideOffset,
+          child: IndexedStack(
+            index: _tabIndex,
+            children: [
+              HomeScreen(
+                onOpenSearch: () => _selectTab(1),
+                onOpenMap: () => _selectTab(2),
+              ),
+              const DiscoverScreen(),
+              const MapScreen(),
+              SavedScreen(onExplore: () => _selectTab(1)),
+              ProfileScreen(onOpenSaved: () => _selectTab(3)),
+            ],
           ),
-          const DiscoverScreen(),
-          const MapScreen(),
-          SavedScreen(onExplore: () => setState(() => _tabIndex = 1)),
-          ProfileScreen(onOpenSaved: () => setState(() => _tabIndex = 3)),
-        ],
+        ),
       ),
       bottomNavigationBar: PicoraBottomNav(
         currentIndex: _tabIndex,
-        onSelect: (index) => setState(() => _tabIndex = index),
+        onSelect: _selectTab,
       ),
     );
   }

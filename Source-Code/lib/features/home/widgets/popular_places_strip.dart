@@ -117,14 +117,13 @@ class PopularPlacesStrip extends StatelessWidget {
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.all(6),
-                                    child: Icon(
-                                      photo.isFavorite
-                                          ? Icons.favorite_rounded
-                                          : Icons.favorite_border_rounded,
+                                    child: PicoraAnimatedIconToggle(
+                                      active: photo.isFavorite,
+                                      activeIcon: Icons.favorite_rounded,
+                                      inactiveIcon: Icons.favorite_border_rounded,
                                       size: 14.5,
-                                      color: photo.isFavorite
-                                          ? AppColors.royalBlue
-                                          : AppColors.lightInkSecondary,
+                                      activeColor: AppColors.royalBlue,
+                                      inactiveColor: AppColors.lightInkSecondary,
                                     ),
                                   ),
                                 ),

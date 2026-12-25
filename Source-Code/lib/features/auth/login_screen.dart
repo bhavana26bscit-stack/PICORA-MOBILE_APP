@@ -586,24 +586,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                           vertical: 15,
                                         ),
                                       ),
-                                      child: _submitting
-                                          ? const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2.2,
+                                      child: AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        child: _submitting
+                                            ? const PicoraLoadingPulse(
+                                                key: ValueKey('loading'),
                                                 color: Colors.white,
+                                                dotSize: 6.5,
+                                              )
+                                            : Text(
+                                                _isSignUp
+                                                    ? context.tr.createAccountBtn
+                                                    : context.tr.logIn,
+                                                key: ValueKey(_isSignUp),
+                                                style: const TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
-                                            )
-                                          : Text(
-                                              _isSignUp
-                                                  ? context.tr.createAccountBtn
-                                                  : context.tr.logIn,
-                                              style: const TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.sm),

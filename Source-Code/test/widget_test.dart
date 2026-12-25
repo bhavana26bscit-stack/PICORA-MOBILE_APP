@@ -4,6 +4,7 @@ import 'package:picora/app.dart';
 import 'package:picora/core/localization/app_localizations.dart';
 import 'package:picora/core/widgets/film_filter_matrix.dart';
 import 'package:picora/core/widgets/picora_bottom_nav.dart';
+import 'package:picora/core/widgets/picora_motion.dart';
 import 'package:picora/data/models/photo_edit_params.dart';
 import 'package:picora/data/repositories/picora_storage.dart';
 import 'package:picora/data/repositories/sample_gallery_data.dart';
@@ -963,6 +964,74 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Welcome back'), findsOneWidget);
       expect(ctrl.isSignedIn, isFalse);
+    });
+
+    testWidgets(
+        'lightweight motion primitives animate presses, toggles, and loading states cleanly',
+        (tester) async {
+      var tapped = false;
+      var active = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => Column(
+                children: [
+                  PressableScale(
+                    onTap: () => setState(() {
+                      tapped = true;
+                      active = !active;
+                    }),
+                    child: Container(
+                      width: 120,
+                      height: 60,
+                      color: Colors.blue,
+                      child: Center(
+                        child: PicoraAnimatedIconToggle(
+                          active: active,
+                          activeIcon: Icons.favorite_rounded,
+                          inactiveIcon: Icons.favorite_border_rounded,
+                          activeColor: Colors.white,
+                          inactiveColor: Colors.white70,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 120,
+                    height: 40,
+                    child: PicoraShimmerBox(),
+                  ),
+                  const PicoraLoadingPulse(color: Colors.blue),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Pump a couple of loading frames to verify shimmer & pulse animate cleanly
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+
+      // Press down scales card down, release fires callback & pops icon
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(PressableScale)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final scaledDown = tester.widget<AnimatedScale>(
+        find.descendant(
+          of: find.byType(PressableScale),
+          matching: find.byType(AnimatedScale),
+        ),
+      );
+      expect(scaledDown.scale, lessThan(1.0));
+
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(tapped, isTrue);
+      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
     });
   });
 }

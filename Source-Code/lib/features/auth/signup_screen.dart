@@ -837,22 +837,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           shadowColor: Colors.transparent,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                         ),
-                        child: _submitting
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: _submitting
+                              ? const PicoraLoadingPulse(
+                                  key: ValueKey('loading'),
                                   color: Colors.white,
+                                  dotSize: 6.5,
+                                )
+                              : Text(
+                                  context.tr.createAccountBtn,
+                                  key: const ValueKey('label'),
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              )
-                            : Text(
-                                context.tr.createAccountBtn,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                        ),
                       ),
                     ),
                   ],

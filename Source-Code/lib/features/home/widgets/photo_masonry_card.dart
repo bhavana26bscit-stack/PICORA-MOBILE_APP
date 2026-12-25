@@ -82,20 +82,13 @@ class PhotoMasonryCard extends StatelessWidget {
                   },
                   child: Padding(
                     padding: const EdgeInsets.all(6.5),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      transitionBuilder: (child, anim) =>
-                          ScaleTransition(scale: anim, child: child),
-                      child: Icon(
-                        photo.isFavorite
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        key: ValueKey(photo.isFavorite),
-                        size: compact ? 13.5 : 15.5,
-                        color: photo.isFavorite
-                            ? AppColors.royalBlue
-                            : AppColors.lightInkSecondary,
-                      ),
+                    child: PicoraAnimatedIconToggle(
+                      active: photo.isFavorite,
+                      activeIcon: Icons.favorite_rounded,
+                      inactiveIcon: Icons.favorite_border_rounded,
+                      size: compact ? 13.5 : 15.5,
+                      activeColor: AppColors.royalBlue,
+                      inactiveColor: AppColors.lightInkSecondary,
                     ),
                   ),
                 ),
