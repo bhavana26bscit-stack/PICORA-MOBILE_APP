@@ -398,7 +398,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                     child: Hero(
                       tag: 'photo-${item.id}',
                       child: AspectRatio(
-                        aspectRatio: item.aspectRatio.clamp(0.65, 1.5),
+                        aspectRatio: item.aspectRatio.clamp(0.65, 1.55),
                         child: PhotoImage(photo: item, fit: BoxFit.contain),
                       ),
                     ),

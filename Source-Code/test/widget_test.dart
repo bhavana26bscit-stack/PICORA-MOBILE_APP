@@ -5,6 +5,7 @@ import 'package:picora/core/widgets/film_filter_matrix.dart';
 import 'package:picora/core/widgets/picora_bottom_nav.dart';
 import 'package:picora/data/models/photo_edit_params.dart';
 import 'package:picora/data/repositories/picora_storage.dart';
+import 'package:picora/data/repositories/sample_gallery_data.dart';
 import 'package:picora/data/services/local_auth_service.dart';
 import 'package:picora/state/picora_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -126,6 +127,17 @@ void main() {
   });
 
   group('PicoraController state & persistence', () {
+    test('sample gallery has 10 unique real destination photos with valid ratios', () {
+      final photos = SampleGalleryData.initialPhotos();
+      expect(photos.length, 10);
+      final paths = photos.map((p) => p.assetPath).toSet();
+      expect(paths.length, photos.length); // zero repeated images!
+      for (final p in photos) {
+        expect(p.assetPath, isNotNull);
+        expect(p.aspectRatio, inInclusiveRange(0.65, 1.55));
+      }
+    });
+
     test('supports favorite toggling, trash/restore, and album CRUD', () async {
       final ctrl = await _createController();
       final first = ctrl.activePhotos.first;

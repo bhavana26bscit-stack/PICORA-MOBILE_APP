@@ -13,8 +13,8 @@ class PicoraStorage {
 
   final SharedPreferences _prefs;
 
-  static const _kPhotos = 'picora_photos_v1';
-  static const _kAlbums = 'picora_albums_v1';
+  static const _kPhotos = 'picora_photos_v2';
+  static const _kAlbums = 'picora_albums_v2';
   static const _kProfile = 'picora_profile_v1';
   static const _kThemeMode = 'picora_theme_mode_v1';
   static const _kCompactGrid = 'picora_compact_grid_v1';

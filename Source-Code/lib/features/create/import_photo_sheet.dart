@@ -40,9 +40,13 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
   bool _loading = false;
 
   static const _sampleAssets = [
-    'assets/images/photo_minimal_arch.jpg',
-    'assets/images/photo_coastal_dusk.jpg',
+    'assets/images/photo_santorini_oia.jpg',
+    'assets/images/photo_dolomites_seceda.jpg',
+    'assets/images/photo_amalfi_positano.jpg',
+    'assets/images/photo_paris_seine.jpg',
     'assets/images/photo_kyoto_rain.jpg',
+    'assets/images/photo_coastal_dusk.jpg',
+    'assets/images/photo_minimal_arch.jpg',
     'assets/images/photo_street_golden.jpg',
     'assets/images/photo_botanical_glass.jpg',
     'assets/images/photo_vintage_camera.jpg',

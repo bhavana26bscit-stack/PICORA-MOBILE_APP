@@ -40,6 +40,12 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
 
   // Real-world GPS coordinates for bundled destinations.
   static const Map<String, ({double lat, double lng, String city})> _knownCoords = {
+    'santorini': (lat: 36.4618, lng: 25.3753, city: 'Santorini'),
+    'oia': (lat: 36.4618, lng: 25.3753, city: 'Santorini'),
+    'dolomites': (lat: 46.6004, lng: 11.7241, city: 'Dolomites'),
+    'seceda': (lat: 46.6004, lng: 11.7241, city: 'Dolomites'),
+    'positano': (lat: 40.6281, lng: 14.4850, city: 'Positano'),
+    'amalfi': (lat: 40.6281, lng: 14.4850, city: 'Positano'),
     'nazaré': (lat: 39.6012, lng: -9.0706, city: 'Nazaré'),
     'nazare': (lat: 39.6012, lng: -9.0706, city: 'Nazaré'),
     'lisbon': (lat: 38.7223, lng: -9.1393, city: 'Lisbon'),
@@ -50,6 +56,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     'gion': (lat: 35.0037, lng: 135.7785, city: 'Kyoto'),
     'tokyo': (lat: 35.6762, lng: 139.6503, city: 'Tokyo'),
     'paris': (lat: 48.8566, lng: 2.3522, city: 'Paris'),
+    'seine': (lat: 48.8566, lng: 2.3522, city: 'Paris'),
     'london': (lat: 51.5072, lng: -0.1276, city: 'London'),
     'new york': (lat: 40.7128, lng: -74.0060, city: 'New York'),
   };

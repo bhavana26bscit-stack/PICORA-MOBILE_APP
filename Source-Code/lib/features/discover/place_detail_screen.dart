@@ -37,6 +37,82 @@ class PlaceMetadata {
 
   static PlaceMetadata forPhoto(PhotoItem photo) {
     final loc = photo.location.toLowerCase();
+    if (loc.contains('santorini') || loc.contains('oia')) {
+      return const PlaceMetadata(
+        rating: 4.9,
+        reviews: '4.6k',
+        bestTime: 'May – Oct',
+        idealStay: '3 days',
+        lightWindow: '07:15 AM',
+        vibe: 'Aegean Icon',
+        highlights: [
+          'Cobalt domes & whitewashed walls',
+          'Panoramic caldera cliff paths',
+          'Calm dawn light before crowds',
+          'Historic bell towers overlooking sea',
+        ],
+        photoTip:
+            'Visit before 7:30 AM with a 28mm lens for serene blue-and-white contrast and clean highlights across the domed rooftops.',
+        coordinates: '36.4618° N, 25.3753° E',
+      );
+    }
+    if (loc.contains('dolomites') || loc.contains('seceda')) {
+      return const PlaceMetadata(
+        rating: 4.9,
+        reviews: '2.8k',
+        bestTime: 'Jun – Sep',
+        idealStay: '4 days',
+        lightWindow: '06:45 AM',
+        vibe: 'Alpine Ridge',
+        highlights: [
+          'Dramatic Seceda limestone spires',
+          'High-altitude wildflower meadows',
+          'Sweeping Val Gardena cableway views',
+          'Crisp summer mountain visibility',
+        ],
+        photoTip:
+            'Frame wildflowers in the immediate foreground at f/5.6 to lead the eye cleanly up the green ridgeline to the peaks.',
+        coordinates: '46.6004° N, 11.7241° E',
+      );
+    }
+    if (loc.contains('positano') || loc.contains('amalfi')) {
+      return const PlaceMetadata(
+        rating: 4.9,
+        reviews: '3.9k',
+        bestTime: 'Apr – Oct',
+        idealStay: '3 days',
+        lightWindow: '06:20 Sunrise',
+        vibe: 'Coastal Gold',
+        highlights: [
+          'Vertical cliffside village terraces',
+          'Tyrrhenian sea sunrise rays',
+          'Lemon groves & stone stairways',
+          'Panoramic coastal overlook decks',
+        ],
+        photoTip:
+            'Shoot straight into the rising sun at f/11 from an upper terrace to render crisp starburst rays over the Amalfi cove.',
+        coordinates: '40.6281° N, 14.4850° E',
+      );
+    }
+    if (loc.contains('paris') || loc.contains('seine')) {
+      return const PlaceMetadata(
+        rating: 4.8,
+        reviews: '5.1k',
+        bestTime: 'Sep – Nov',
+        idealStay: '4 days',
+        lightWindow: '16:30 Soft',
+        vibe: 'Classic City',
+        highlights: [
+          'Historic stone Seine bridges',
+          'Haussmann riverside facades',
+          'Golden autumn plane trees',
+          'Distant Eiffel Tower skyline',
+        ],
+        photoTip:
+            'Position yourself along the lower quay wall to balance reflective river water in the foreground against the bridge and tower.',
+        coordinates: '48.8566° N, 2.3522° E',
+      );
+    }
     if (loc.contains('nazar')) {
       return const PlaceMetadata(
         rating: 4.9,

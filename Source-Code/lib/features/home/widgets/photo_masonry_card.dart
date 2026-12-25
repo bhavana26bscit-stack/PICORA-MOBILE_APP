@@ -30,7 +30,7 @@ class PhotoMasonryCard extends StatelessWidget {
     final radius = compact ? 14.0 : AppSpacing.cardRadius;
 
     final imageBlock = AspectRatio(
-      aspectRatio: photo.aspectRatio.clamp(0.68, 1.45),
+      aspectRatio: photo.aspectRatio.clamp(0.65, 1.55),
       child: ClipRRect(
         borderRadius: compact
             ? BorderRadius.circular(radius)
