@@ -7,7 +7,8 @@ import '../../../core/widgets/photo_image.dart';
 import '../../../core/widgets/picora_motion.dart';
 import '../../../data/models/photo_item.dart';
 
-/// Elevated editorial showcase carousel with smooth active scale & sapphire indicators.
+/// Featured Destinations swipeable showcase with real photography,
+/// rating pill, sapphire category badge, and smooth focused scaling.
 class FeaturedCarousel extends StatefulWidget {
   const FeaturedCarousel({
     super.key,
@@ -23,8 +24,10 @@ class FeaturedCarousel extends StatefulWidget {
 }
 
 class _FeaturedCarouselState extends State<FeaturedCarousel> {
-  final _pageController = PageController(viewportFraction: 0.88);
+  final _pageController = PageController(viewportFraction: 0.87);
   int _activeIndex = 0;
+
+  static const _ratings = ['4.9', '4.8', '4.9', '4.7', '4.8'];
 
   @override
   void dispose() {
@@ -40,7 +43,7 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 230,
+          height: 244,
           child: PageView.builder(
             controller: _pageController,
             padEnds: false,
@@ -49,12 +52,15 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
             itemBuilder: (context, index) {
               final photo = widget.photos[index];
               final isFocused = index == _activeIndex;
+              final rating = _ratings[index % _ratings.length];
               return AnimatedPadding(
                 duration: const Duration(milliseconds: 280),
                 curve: Curves.easeOutCubic,
                 padding: EdgeInsets.only(
                   left: index == 0 ? AppSpacing.pageGutter : 6,
-                  right: index == widget.photos.length - 1 ? AppSpacing.pageGutter : 6,
+                  right: index == widget.photos.length - 1
+                      ? AppSpacing.pageGutter
+                      : 6,
                   top: isFocused ? 0 : 8,
                   bottom: isFocused ? 0 : 8,
                 ),
@@ -63,11 +69,13 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                   onTap: () => widget.onPhotoTap(index),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.featureRadius),
                       boxShadow: AppSpacing.cardShadow(context),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.featureRadius),
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -81,38 +89,79 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  AppColors.navyShadow.withValues(alpha: 0.14),
+                                  AppColors.navyShadow.withValues(alpha: 0.16),
                                   Colors.transparent,
-                                  AppColors.navyShadow.withValues(alpha: 0.78),
+                                  AppColors.navyShadow.withValues(alpha: 0.82),
                                 ],
-                                stops: const [0.0, 0.42, 1.0],
+                                stops: const [0.0, 0.38, 1.0],
                               ),
                             ),
                           ),
+                          // Top badges: category + rating
                           Positioned(
                             top: 14,
                             left: 14,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.royalBlue.withValues(alpha: 0.90),
-                                borderRadius:
-                                    BorderRadius.circular(AppSpacing.pillRadius),
-                              ),
-                              child: Text(
-                                'FEATURED · ${photo.category.toUpperCase()}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.9,
+                            right: 14,
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 11,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.royalBlue
+                                        .withValues(alpha: 0.92),
+                                    borderRadius: BorderRadius.circular(
+                                      AppSpacing.pillRadius,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    photo.category.toUpperCase(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.9,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.94),
+                                    borderRadius: BorderRadius.circular(
+                                      AppSpacing.pillRadius,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.star_rounded,
+                                        size: 13.5,
+                                        color: AppColors.amber,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        rating,
+                                        style: const TextStyle(
+                                          color: AppColors.lightInk,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          // Bottom destination info
                           Positioned(
                             left: 18,
                             right: 18,
@@ -125,16 +174,17 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                                   photo.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.editorialHeadline(Colors.white)
-                                      .copyWith(fontSize: 21),
+                                  style: AppTypography.editorialHeadline(
+                                    Colors.white,
+                                  ).copyWith(fontSize: 22),
                                 ),
-                                const SizedBox(height: 5),
+                                const SizedBox(height: 6),
                                 Row(
                                   children: [
                                     Icon(
-                                      Icons.location_on_outlined,
-                                      size: 13.5,
-                                      color: Colors.white.withValues(alpha: 0.88),
+                                      Icons.location_on_rounded,
+                                      size: 14,
+                                      color: Colors.white.withValues(alpha: 0.9),
                                     ),
                                     const SizedBox(width: 4),
                                     Expanded(
@@ -143,32 +193,31 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: Colors.white.withValues(alpha: 0.88),
+                                          color: Colors.white
+                                              .withValues(alpha: 0.90),
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ),
-                                    if (photo.exif.filmStock != null)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.16),
-                                          borderRadius: BorderRadius.circular(
-                                            AppSpacing.pillRadius,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          photo.exif.filmStock!,
-                                          style: AppTypography.exifMono(
-                                            Colors.white,
-                                            fontSize: 9.5,
-                                          ),
+                                    Container(
+                                      width: 30,
+                                      height: 30,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Colors.white.withValues(alpha: 0.20),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.35),
                                         ),
                                       ),
+                                      child: const Icon(
+                                        Icons.arrow_forward_rounded,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],

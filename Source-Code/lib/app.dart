@@ -145,7 +145,10 @@ class _PicoraShellState extends State<_PicoraShell> {
       body: IndexedStack(
         index: _tabIndex,
         children: [
-          HomeScreen(onOpenSearch: () => setState(() => _tabIndex = 1)),
+          HomeScreen(
+            onOpenSearch: () => setState(() => _tabIndex = 1),
+            onOpenMap: () => setState(() => _tabIndex = 2),
+          ),
           const DiscoverScreen(),
           const MapScreen(),
           const SavedScreen(),

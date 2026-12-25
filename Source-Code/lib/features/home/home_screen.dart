@@ -15,27 +15,55 @@ import '../../state/picora_controller.dart';
 import '../create/import_photo_sheet.dart';
 import 'widgets/featured_carousel.dart';
 import 'widgets/photo_masonry_card.dart';
+import 'widgets/popular_places_strip.dart';
 
-/// Modern blue-and-white home feed with soft ambient header, quick stats card,
-/// featured showcase carousel, animated category pills, and staggered photo cards.
+/// Flagship Picora Home page combining personalized welcome message, search bar,
+/// categories, Featured Destinations, Popular Places, and Recommended Content
+/// using bundled real high-resolution photographs.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onOpenSearch});
+  const HomeScreen({
+    super.key,
+    required this.onOpenSearch,
+    this.onOpenMap,
+  });
 
   final VoidCallback onOpenSearch;
+  final VoidCallback? onOpenMap;
+
+  static const Map<String, IconData> _categoryIcons = {
+    'All': Icons.apps_rounded,
+    'Architecture': Icons.account_balance_outlined,
+    'Coast': Icons.waves_rounded,
+    'Street': Icons.directions_walk_rounded,
+    'Still Life': Icons.local_florist_outlined,
+    'Landscape': Icons.terrain_outlined,
+    'Interiors': Icons.chair_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
     final ctrl = context.watch<PicoraController>();
     final featured = ctrl.featuredPhotos;
-    final photos = ctrl.homeFilteredPhotos;
+    final allPhotos = ctrl.activePhotos;
+    final recommended = ctrl.homeFilteredPhotos;
     final greeting = Formatters.greetingForHour(DateTime.now().hour);
     final firstName = ctrl.profile.name.split(' ').first;
+
+    // Curate unique-location popular places with distinct real photographs.
+    final seenLocations = <String>{};
+    final popularPlaces = allPhotos.where((p) {
+      final key = p.location.split(',').first.trim().toLowerCase();
+      if (seenLocations.contains(key)) return false;
+      seenLocations.add(key);
+      return true;
+    }).toList();
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
+        // Top brand bar
         SliverToBoxAdapter(
           child: SafeArea(
             bottom: false,
@@ -53,7 +81,7 @@ class HomeScreen extends StatelessWidget {
                   Text(
                     'picora',
                     style: TextStyle(
-                      fontSize: 21,
+                      fontSize: 22,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.6,
                       color: context.inkPrimary,
@@ -74,17 +102,12 @@ class HomeScreen extends StatelessWidget {
                     tooltip: ctrl.compactGrid ? 'Card view' : 'Compact grid',
                     onTap: () => ctrl.setCompactGrid(!ctrl.compactGrid),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  _HeaderIconButton(
-                    icon: Icons.search_rounded,
-                    tooltip: 'Explore library',
-                    onTap: onOpenSearch,
-                  ),
                 ],
               ),
             ),
           ),
         ),
+        // Welcome Message Banner
         SliverToBoxAdapter(
           child: FadeSlideIn(
             child: Padding(
@@ -92,7 +115,7 @@ class HomeScreen extends StatelessWidget {
                 AppSpacing.pageGutter,
                 AppSpacing.md,
                 AppSpacing.pageGutter,
-                AppSpacing.lg,
+                AppSpacing.md,
               ),
               child: Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -101,15 +124,16 @@ class HomeScreen extends StatelessWidget {
                       ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF13274A), Color(0xFF0E1D36)],
+                          colors: [Color(0xFF142B54), Color(0xFF0E1D36)],
                         )
                       : const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF1A56DB), Color(0xFF0E3AA8)],
+                          colors: [Color(0xFF1E60EB), Color(0xFF0E3AA8)],
                         ),
                   borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
-                  boxShadow: AppSpacing.accentGlow(alpha: context.isDark ? 0.18 : 0.28),
+                  boxShadow:
+                      AppSpacing.accentGlow(alpha: context.isDark ? 0.18 : 0.28),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +146,7 @@ class HomeScreen extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: Colors.white.withValues(alpha: 0.18),
                             borderRadius:
                                 BorderRadius.circular(AppSpacing.pillRadius),
                           ),
@@ -149,34 +173,70 @@ class HomeScreen extends StatelessWidget {
                       'Your visual journal',
                       style: TextStyle(
                         fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.6,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.65,
                         color: Colors.white,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Discover inspiring destinations, quiet streets, and curated stories.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: Colors.white.withValues(alpha: 0.84),
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.md),
-                    Row(
-                      children: [
-                        _BannerMetric(
-                          value: '${ctrl.activePhotos.length}',
-                          label: 'Frames',
+                    // Interactive Search Bar inside welcome hero
+                    GestureDetector(
+                      onTap: onOpenSearch,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
                         ),
-                        _BannerDivider(),
-                        _BannerMetric(
-                          value: '${ctrl.favoritePhotos.length}',
-                          label: 'Favorites',
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.inputRadius),
                         ),
-                        _BannerDivider(),
-                        _BannerMetric(
-                          value: '${ctrl.albums.length}',
-                          label: 'Albums',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.search_rounded,
+                              size: 20,
+                              color: AppColors.royalBlue,
+                            ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'Search destinations, places, stories…',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.lightInkSecondary,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: AppColors.blueSoft,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.tune_rounded,
+                                size: 16,
+                                color: AppColors.royalBlue,
+                              ),
+                            ),
+                          ],
                         ),
-                        _BannerDivider(),
-                        _BannerMetric(
-                          value: '${ctrl.editedPhotos.length}',
-                          label: 'Edited',
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -184,10 +244,92 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        if (featured.isNotEmpty)
+        // Categories Section
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              0,
+              AppSpacing.xs,
+              0,
+              AppSpacing.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.pageGutter,
+                    0,
+                    AppSpacing.pageGutter,
+                    AppSpacing.sm,
+                  ),
+                  child: _SectionHeader(title: 'Categories'),
+                ),
+                SizedBox(
+                  height: 42,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.pageGutter,
+                    ),
+                    itemCount: AppConstants.photoCategories.length,
+                    separatorBuilder: (ctx, i) =>
+                        const SizedBox(width: AppSpacing.xs),
+                    itemBuilder: (context, index) {
+                      final cat = AppConstants.photoCategories[index];
+                      final selected = ctrl.activeCategory == cat;
+                      final icon = _categoryIcons[cat] ?? Icons.photo_outlined;
+                      return ChoiceChip(
+                        avatar: Icon(
+                          icon,
+                          size: 16,
+                          color: selected ? Colors.white : context.accentColor,
+                        ),
+                        label: Text(cat),
+                        selected: selected,
+                        showCheckmark: false,
+                        labelStyle: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? Colors.white : context.inkPrimary,
+                        ),
+                        selectedColor: context.accentColor,
+                        backgroundColor: context.surfaceColor,
+                        side: BorderSide(
+                          color: selected
+                              ? context.accentColor
+                              : context.hairlineColor,
+                        ),
+                        onSelected: (_) => ctrl.setCategory(cat),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Featured Destinations Section
+        if (featured.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageGutter,
+                AppSpacing.sm,
+                AppSpacing.pageGutter,
+                AppSpacing.sm,
+              ),
+              child: _SectionHeader(
+                title: 'Featured Destinations',
+                actionLabel: 'Explore',
+                onAction: onOpenSearch,
+              ),
+            ),
+          ),
           SliverToBoxAdapter(
             child: FadeSlideIn(
-              delay: const Duration(milliseconds: 90),
+              delay: const Duration(milliseconds: 80),
               child: FeaturedCarousel(
                 photos: featured,
                 onPhotoTap: (index) => AppRouter.openPhotoDetail(
@@ -198,47 +340,45 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, AppSpacing.xl, 0, AppSpacing.md),
-            child: SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppSpacing.pageGutter),
-                itemCount: AppConstants.photoCategories.length,
-                separatorBuilder: (ctx, i) => const SizedBox(width: AppSpacing.xs),
-                itemBuilder: (context, index) {
-                  final cat = AppConstants.photoCategories[index];
-                  final selected = ctrl.activeCategory == cat;
-                  return ChoiceChip(
-                    label: Text(cat),
-                    selected: selected,
-                    showCheckmark: false,
-                    labelStyle: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? Colors.white : context.inkSecondary,
-                    ),
-                    selectedColor: context.accentColor,
-                    backgroundColor: context.surfaceColor,
-                    side: BorderSide(
-                      color:
-                          selected ? context.accentColor : context.hairlineColor,
-                    ),
-                    onSelected: (_) => ctrl.setCategory(cat),
-                  );
-                },
+        ],
+        // Popular Places Section
+        if (popularPlaces.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageGutter,
+                AppSpacing.xl,
+                AppSpacing.pageGutter,
+                AppSpacing.sm,
+              ),
+              child: _SectionHeader(
+                title: 'Popular Places',
+                actionLabel: 'View Map',
+                onAction: onOpenMap ?? onOpenSearch,
               ),
             ),
           ),
-        ),
+          SliverToBoxAdapter(
+            child: FadeSlideIn(
+              delay: const Duration(milliseconds: 110),
+              child: PopularPlacesStrip(
+                photos: popularPlaces,
+                onPhotoTap: (index) => AppRouter.openPhotoDetail(
+                  context,
+                  photoIds: popularPlaces.map((p) => p.id).toList(),
+                  initialIndex: index,
+                ),
+                onFavoriteTap: (photo) => ctrl.toggleFavorite(photo.id),
+              ),
+            ),
+          ),
+        ],
+        // Recommended Content Section
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.pageGutter,
-              AppSpacing.xxs,
+              AppSpacing.xl,
               AppSpacing.pageGutter,
               AppSpacing.sm,
             ),
@@ -247,8 +387,8 @@ class HomeScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ctrl.activeCategory == 'All'
-                        ? 'Recent Captures'
-                        : ctrl.activeCategory,
+                        ? 'Recommended for You'
+                        : '${ctrl.activeCategory} Picks',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -256,13 +396,16 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: context.accentSoftColor,
                     borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
                   ),
                   child: Text(
-                    '${photos.length} shown',
+                    '${recommended.length} curated',
                     style: AppTypography.exifMono(
                       context.accentColor,
                       fontSize: 10.5,
@@ -273,7 +416,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        if (photos.isEmpty)
+        if (recommended.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
@@ -297,24 +440,69 @@ class HomeScreen extends StatelessWidget {
               crossAxisCount: ctrl.compactGrid ? 3 : 2,
               mainAxisSpacing: ctrl.compactGrid ? 10 : AppSpacing.md,
               crossAxisSpacing: ctrl.compactGrid ? 10 : 14,
-              childCount: photos.length,
+              childCount: recommended.length,
               itemBuilder: (context, index) {
-                final photo = photos[index];
+                final photo = recommended[index];
                 return FadeSlideIn(
-                  delay: Duration(milliseconds: 50 + (index.clamp(0, 5) * 45)),
+                  delay: Duration(milliseconds: 50 + (index.clamp(0, 5) * 40)),
                   offsetY: 14,
                   child: PhotoMasonryCard(
                     photo: photo,
                     compact: ctrl.compactGrid,
                     onTap: () => AppRouter.openPhotoDetail(
                       context,
-                      photoIds: photos.map((p) => p.id).toList(),
+                      photoIds: recommended.map((p) => p.id).toList(),
                       initialIndex: index,
                     ),
                     onFavoriteTap: () => ctrl.toggleFavorite(photo.id),
                   ),
                 );
               },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        if (actionLabel != null && onAction != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(actionLabel!),
+                const SizedBox(width: 2),
+                const Icon(Icons.chevron_right_rounded, size: 17),
+              ],
             ),
           ),
       ],
@@ -368,53 +556,6 @@ class _HeaderIconButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BannerMetric extends StatelessWidget {
-  const _BannerMetric({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.74),
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BannerDivider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 26,
-      margin: const EdgeInsets.only(right: 12),
-      color: Colors.white.withValues(alpha: 0.2),
     );
   }
 }

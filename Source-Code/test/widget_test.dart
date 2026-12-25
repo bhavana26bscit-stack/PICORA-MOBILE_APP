@@ -361,6 +361,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Your visual journal'), findsOneWidget);
+      expect(find.text('Search destinations, places, stories…'), findsOneWidget);
+      expect(find.text('Categories'), findsOneWidget);
+      expect(find.text('Featured Destinations'), findsOneWidget);
+      expect(find.text('Popular Places'), findsOneWidget);
+
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
+      await tester.pumpAndSettle();
+      expect(find.text('Recommended for You'), findsOneWidget);
+
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Explore'), findsWidgets);
       expect(find.text('Map'), findsWidgets);
