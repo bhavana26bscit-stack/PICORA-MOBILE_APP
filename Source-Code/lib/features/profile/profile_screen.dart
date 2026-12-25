@@ -9,6 +9,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/widgets/picora_motion.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/services/media_import_service.dart';
@@ -509,6 +510,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ctrl = context.watch<PicoraController>();
     final profile = ctrl.profile;
+    final account = ctrl.currentAccount;
     final currentLang = _languageByCode(ctrl.languageCode);
 
     return CustomScrollView(
@@ -753,7 +755,33 @@ class ProfileScreen extends StatelessWidget {
                                       ),
                                   ],
                                 ),
-                                if (profile.bio.isNotEmpty) ...[
+                                    if (account != null) ...[
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.mail_outline_rounded,
+                                            size: 13.5,
+                                            color: context.inkMuted,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Expanded(
+                                            child: Text(
+                                              account.email,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: context.inkSecondary,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                    if (profile.bio.isNotEmpty) ...[
                                   const SizedBox(height: 12),
                                   Text(
                                     profile.bio,
@@ -795,6 +823,46 @@ class ProfileScreen extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                  ),
+                                ],
+                                if (account != null) ...[
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: context.surfaceMutedColor,
+                                          borderRadius: BorderRadius.circular(
+                                            AppSpacing.pillRadius,
+                                          ),
+                                          border: Border.all(
+                                            color: context.hairlineColor,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${account.provider.toUpperCase()} · SESSION ACTIVE',
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.7,
+                                            color: context.accentColor,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        'Member since ${Formatters.monthYear(account.createdAt)}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(color: context.inkMuted),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ],

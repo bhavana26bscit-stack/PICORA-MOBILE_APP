@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/picora_logo.dart';
 import '../../core/widgets/picora_motion.dart';
+import '../../data/models/auth_account.dart';
 
 /// Dedicated blue-and-white account creation page featuring full name, email,
 /// password (with live strength meter & visibility toggle), confirm password
@@ -13,11 +14,17 @@ import '../../core/widgets/picora_motion.dart';
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({
     super.key,
-    required this.onAuthenticated,
+    required this.onCreateAccount,
+    required this.onEnterAccount,
     required this.onBackToLogin,
   });
 
-  final void Function({required String name, required String email}) onAuthenticated;
+  final Future<AuthResult> Function({
+    required String name,
+    required String email,
+    required String password,
+  }) onCreateAccount;
+  final Future<void> Function(AuthAccount account) onEnterAccount;
   final VoidCallback onBackToLogin;
 
   @override
@@ -45,6 +52,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _submittedOnce = false;
   bool _submitting = false;
   bool _accountCreated = false;
+  AuthAccount? _createdAccount;
   String? _bannerError;
 
   @override
@@ -152,21 +160,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _bannerError = null;
     });
 
-    await Future<void>.delayed(const Duration(milliseconds: 340));
+    await Future<void>.delayed(const Duration(milliseconds: 260));
     if (!mounted) return;
+
+    final result = await widget.onCreateAccount(
+      name: _nameCtrl.text.trim(),
+      email: _emailCtrl.text.trim(),
+      password: _passwordCtrl.text,
+    );
+    if (!mounted) return;
+
+    if (!result.isSuccess || result.account == null) {
+      HapticFeedback.lightImpact();
+      setState(() {
+        _submitting = false;
+        _bannerError = result.errorMessage ?? 'Could not create account.';
+      });
+      return;
+    }
 
     HapticFeedback.mediumImpact();
     setState(() {
       _submitting = false;
+      _createdAccount = result.account;
       _accountCreated = true;
     });
   }
 
-  void _enterApp() {
-    widget.onAuthenticated(
-      name: _nameCtrl.text.trim(),
-      email: _emailCtrl.text.trim(),
-    );
+  Future<void> _enterApp() async {
+    final account = _createdAccount;
+    if (account != null) {
+      await widget.onEnterAccount(account);
+    }
   }
 
   void _showPolicySheet(String title) {

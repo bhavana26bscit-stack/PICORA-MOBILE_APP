@@ -44,16 +44,49 @@ class _PicoraAppState extends State<PicoraApp> {
                 ? SignUpScreen(
                     key: const ValueKey('signup'),
                     onBackToLogin: () => setState(() => _showSignUp = false),
-                    onAuthenticated: ({required name, required email}) {
+                    onCreateAccount: ({
+                      required name,
+                      required email,
+                      required password,
+                    }) =>
+                        ctrl.registerAccount(
+                      name: name,
+                      email: email,
+                      password: password,
+                    ),
+                    onEnterAccount: (account) async {
                       setState(() => _showSignUp = false);
-                      ctrl.signIn(name: name, email: email);
+                      await ctrl.enterSessionForAccount(account);
                     },
                   )
                 : LoginScreen(
                     key: const ValueKey('login'),
                     onOpenSignUp: () => setState(() => _showSignUp = true),
-                    onAuthenticated: ({required name, required email}) =>
-                        ctrl.signIn(name: name, email: email),
+                    onCheckEmailExists: ctrl.accountEmailExists,
+                    onSignIn: ({
+                      required email,
+                      required password,
+                      required rememberMe,
+                    }) async {
+                      final res = await ctrl.signIn(
+                        email: email,
+                        password: password,
+                        rememberMe: rememberMe,
+                      );
+                      return res.errorMessage;
+                    },
+                    onProviderSignIn: ({
+                      required provider,
+                      required name,
+                      required email,
+                    }) async {
+                      final res = await ctrl.signInWithProvider(
+                        provider: provider,
+                        name: name,
+                        email: email,
+                      );
+                      return res.errorMessage;
+                    },
                   );
           } else if (!ctrl.onboardingDone) {
             screen = OnboardingScreen(

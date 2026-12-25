@@ -5,6 +5,7 @@ import 'package:picora/core/widgets/film_filter_matrix.dart';
 import 'package:picora/core/widgets/picora_bottom_nav.dart';
 import 'package:picora/data/models/photo_edit_params.dart';
 import 'package:picora/data/repositories/picora_storage.dart';
+import 'package:picora/data/services/local_auth_service.dart';
 import 'package:picora/state/picora_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,10 +16,15 @@ Future<PicoraController> _createController({
 }) async {
   SharedPreferences.setMockInitialValues({
     if (skipOnboarding) 'picora_onboarding_done_v1': true,
-    if (signedIn) 'picora_signed_in_v1': true,
   });
   final storage = await PicoraStorage.create();
   final ctrl = PicoraController(storage: storage);
+  if (signedIn) {
+    await ctrl.signIn(
+      email: LocalAuthService.demoEmail,
+      password: LocalAuthService.demoPassword,
+    );
+  }
   if (skipSplash) ctrl.completeSplash();
   return ctrl;
 }
@@ -43,6 +49,79 @@ void main() {
       expect(decoded.presetId, 'noir');
       expect(decoded.contrast, 0.25);
       expect(decoded.saturation, -1.0);
+    });
+  });
+
+  group('LocalAuthService session & security', () {
+    test('hashes passwords, blocks duplicates, persists session, and isolates profiles',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await PicoraStorage.create();
+      final ctrl = PicoraController(storage: storage);
+
+      // Unknown email returns clear error
+      final missing = await ctrl.signIn(
+        email: 'nobody@picora.app',
+        password: 'Password123',
+      );
+      expect(missing.isSuccess, isFalse);
+      expect(missing.errorMessage, contains('No account found'));
+
+      // Wrong password on seeded demo account fails cleanly
+      final wrongPw = await ctrl.signIn(
+        email: LocalAuthService.demoEmail,
+        password: 'WrongPassword',
+      );
+      expect(wrongPw.isSuccess, isFalse);
+      expect(wrongPw.errorMessage, contains('Incorrect password'));
+
+      // Duplicate signup is blocked
+      final dup = await ctrl.registerAccount(
+        name: 'Elena Clone',
+        email: LocalAuthService.demoEmail,
+        password: 'Password123',
+      );
+      expect(dup.isSuccess, isFalse);
+      expect(dup.errorMessage, contains('already exists'));
+
+      // New user signup hashes password (not plaintext!)
+      final reg = await ctrl.registerAccount(
+        name: 'Arjun Mehta',
+        email: 'arjun@picora.app',
+        password: 'MySecret2026!',
+      );
+      expect(reg.isSuccess, isTrue);
+      expect(reg.account!.passwordHash, isNot('MySecret2026!'));
+      expect(reg.account!.passwordHash.length, 64); // SHA-256 hex digest
+
+      await ctrl.enterSessionForAccount(reg.account!);
+      expect(ctrl.isSignedIn, isTrue);
+      expect(ctrl.currentAccount!.email, 'arjun@picora.app');
+      expect(ctrl.profile.name, 'Arjun Mehta');
+
+      // Update Arjun's profile
+      ctrl.updateProfile(ctrl.profile.copyWith(bio: 'Monsoon photographer'));
+
+      // Simulate app restart — session persists!
+      final restarted = PicoraController(storage: storage);
+      expect(restarted.isSignedIn, isTrue);
+      expect(restarted.currentAccount!.email, 'arjun@picora.app');
+      expect(restarted.profile.bio, 'Monsoon photographer');
+
+      // Log out clears session
+      await restarted.signOut();
+      expect(restarted.isSignedIn, isFalse);
+      final afterLogout = PicoraController(storage: storage);
+      expect(afterLogout.isSignedIn, isFalse);
+
+      // Logging in as Elena loads Elena's separate profile (not Arjun's)
+      final elenaLogin = await afterLogout.signIn(
+        email: LocalAuthService.demoEmail,
+        password: LocalAuthService.demoPassword,
+      );
+      expect(elenaLogin.isSuccess, isTrue);
+      expect(afterLogout.profile.name, 'Elena Vance');
+      expect(afterLogout.profile.bio, isNot('Monsoon photographer'));
     });
   });
 
@@ -123,23 +202,20 @@ void main() {
         findsOneWidget,
       );
 
-      // Invalid email & short password show specific errors
+      // Wrong password against real LocalAuthService shows authentication error
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email address'),
-        'invalid-email',
+        LocalAuthService.demoEmail,
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Password'),
-        '1234',
+        'WrongPass99',
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Log In'));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(
-        find.text('Enter a valid email address (e.g. name@domain.com)'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Password must be at least 8 characters'),
+        find.text('Incorrect password. Please double-check and try again.'),
         findsOneWidget,
       );
 
@@ -155,20 +231,17 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      // Valid credentials log in smoothly into Home shell
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email address'),
-        'elena@picora.app',
-      );
+      // Valid demo credentials log in smoothly into Home shell
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Password'),
-        'Picora2026',
+        LocalAuthService.demoPassword,
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Log In'));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
 
       expect(find.text('Your visual journal'), findsOneWidget);
+      expect(ctrl.currentAccount!.email, LocalAuthService.demoEmail);
     });
 
     testWidgets('signup validates fields, confirms passwords, and creates account',
@@ -268,6 +341,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Your visual journal'), findsOneWidget);
+      expect(ctrl.isSignedIn, isTrue);
+      expect(ctrl.currentAccount!.email, 'maya@picora.app');
       expect(ctrl.profile.name, 'Maya Lin');
     });
 
@@ -320,6 +395,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Elena Vance'), findsOneWidget);
+      expect(find.text('elena@picora.app'), findsOneWidget);
     });
 
     testWidgets('profile supports Edit Profile, Language selection, and Logout',
@@ -342,7 +418,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Open Edit Profile sheet and save updated name & bio
+      // Open Edit Profile sheet and save updated name & username
       await tester.tap(find.widgetWithText(OutlinedButton, 'Edit Profile'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -357,10 +433,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(ctrl.profile.name, 'Sofia Reyes');
       expect(ctrl.profile.handle, '@sofia.frames');
+      expect(ctrl.currentAccount!.name, 'Sofia Reyes');
       expect(find.text('Sofia Reyes'), findsOneWidget);
 
       // Select Language from searchable bottom sheet
-      await tester.ensureVisible(find.text('Language'));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -320));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Language'));
       await tester.pumpAndSettle();
       expect(find.text('Select Language'), findsOneWidget);
@@ -376,7 +454,7 @@ void main() {
       expect(ctrl.notificationsEnabled, isFalse);
 
       // Logout opens confirmation dialog and returns to Login screen
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -650));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Log Out'));
       await tester.pumpAndSettle();
@@ -385,6 +463,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
       await tester.pumpAndSettle();
       expect(find.text('Welcome back'), findsOneWidget);
+      expect(ctrl.isSignedIn, isFalse);
     });
   });
 }

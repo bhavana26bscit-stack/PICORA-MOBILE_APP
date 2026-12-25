@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/album_collection.dart';
+import '../models/auth_account.dart';
 import '../models/photo_item.dart';
 import '../models/user_profile.dart';
 
@@ -19,6 +20,9 @@ class PicoraStorage {
   static const _kCompactGrid = 'picora_compact_grid_v1';
   static const _kOnboardingDone = 'picora_onboarding_done_v1';
   static const _kSignedIn = 'picora_signed_in_v1';
+  static const _kAuthAccounts = 'picora_auth_accounts_v1';
+  static const _kAuthSession = 'picora_auth_session_v1';
+  static const _kProfilePrefix = 'picora_profile_account_';
   static const _kLanguageCode = 'picora_language_code_v1';
   static const _kNotifications = 'picora_notifications_v1';
   static const _kAutoSaveExif = 'picora_auto_save_exif_v1';
@@ -76,8 +80,59 @@ class PicoraStorage {
     }
   }
 
-  Future<void> saveProfile(UserProfile profile) async {
-    await _prefs.setString(_kProfile, jsonEncode(profile.toJson()));
+  Future<void> saveProfile(UserProfile profile, {String? accountId}) async {
+    final key = accountId != null ? '$_kProfilePrefix$accountId' : _kProfile;
+    await _prefs.setString(key, jsonEncode(profile.toJson()));
+  }
+
+  UserProfile? loadProfileForAccount(String accountId) {
+    final raw = _prefs.getString('$_kProfilePrefix$accountId');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<AuthAccount> loadAccounts() {
+    final raw = _prefs.getString(_kAuthAccounts);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map((e) => AuthAccount.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveAccounts(List<AuthAccount> accounts) async {
+    final encoded = jsonEncode(accounts.map((a) => a.toJson()).toList());
+    await _prefs.setString(_kAuthAccounts, encoded);
+  }
+
+  AuthSession? loadAuthSession() {
+    final raw = _prefs.getString(_kAuthSession);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final session =
+          AuthSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return session.accountId.isEmpty ? null : session;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveAuthSession(AuthSession session) async {
+    await _prefs.setString(_kAuthSession, jsonEncode(session.toJson()));
+    await _prefs.setBool(_kSignedIn, true);
+  }
+
+  Future<void> clearAuthSession() async {
+    await _prefs.remove(_kAuthSession);
+    await _prefs.setBool(_kSignedIn, false);
   }
 
   int loadThemeModeIndex() => _prefs.getInt(_kThemeMode) ?? 0;

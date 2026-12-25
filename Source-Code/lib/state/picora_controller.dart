@@ -2,28 +2,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../data/models/album_collection.dart';
+import '../data/models/auth_account.dart';
 import '../data/models/photo_edit_params.dart';
 import '../data/models/photo_item.dart';
 import '../data/models/user_profile.dart';
 import '../data/repositories/picora_storage.dart';
 import '../data/repositories/sample_gallery_data.dart';
+import '../data/services/local_auth_service.dart';
 
 /// Central reactive application state for Picora, backed by offline-first storage.
 class PicoraController extends ChangeNotifier {
-  PicoraController({required this._storage}) {
+  PicoraController({required this._storage}) : _auth = LocalAuthService(_storage) {
     _hydrate();
   }
 
   final PicoraStorage _storage;
+  final LocalAuthService _auth;
   final _uuid = const Uuid();
 
+  AuthAccount? _currentAccount;
   List<PhotoItem> _photos = [];
   List<AlbumCollection> _albums = [];
   UserProfile _profile = const UserProfile();
   ThemeMode _themeMode = ThemeMode.system;
   bool _compactGrid = false;
   bool _onboardingDone = false;
-  bool _signedIn = false;
   bool _showSplash = true;
   String _languageCode = 'en';
   bool _notificationsEnabled = true;
@@ -39,12 +42,14 @@ class PicoraController extends ChangeNotifier {
   void _hydrate() {
     _photos = _storage.loadPhotos() ?? SampleGalleryData.initialPhotos();
     _albums = _storage.loadAlbums() ?? SampleGalleryData.initialAlbums();
-    _profile = _storage.loadProfile();
+    _currentAccount = _auth.restoreSession();
+    _profile = _currentAccount != null
+        ? _loadOrBuildProfile(_currentAccount!)
+        : _storage.loadProfile();
     final modeIdx = _storage.loadThemeModeIndex();
     _themeMode = ThemeMode.values[modeIdx.clamp(0, ThemeMode.values.length - 1)];
     _compactGrid = _storage.loadCompactGrid();
     _onboardingDone = _storage.loadOnboardingDone();
-    _signedIn = _storage.loadSignedIn();
     _languageCode = _storage.loadLanguageCode();
     _notificationsEnabled = _storage.loadNotificationsEnabled();
     _autoSaveExif = _storage.loadAutoSaveExif();
@@ -53,11 +58,12 @@ class PicoraController extends ChangeNotifier {
   }
 
   // --- Getters ---
+  AuthAccount? get currentAccount => _currentAccount;
   UserProfile get profile => _profile;
   ThemeMode get themeMode => _themeMode;
   bool get compactGrid => _compactGrid;
   bool get onboardingDone => _onboardingDone;
-  bool get isSignedIn => _signedIn;
+  bool get isSignedIn => _currentAccount != null;
   bool get showSplash => _showSplash;
   String get languageCode => _languageCode;
   bool get notificationsEnabled => _notificationsEnabled;
@@ -366,9 +372,38 @@ class PicoraController extends ChangeNotifier {
   }
 
   // --- Profile & Settings ---
+  UserProfile _loadOrBuildProfile(AuthAccount account) {
+    final stored = _storage.loadProfileForAccount(account.id);
+    if (stored != null) return stored;
+    if (account.email == LocalAuthService.demoEmail) {
+      return UserProfile(
+        name: account.name,
+        handle: account.username,
+      );
+    }
+    return UserProfile(
+      name: account.name,
+      handle: account.username,
+      bio: 'Picora creator capturing light, places, and everyday moments.',
+      location: 'On the move',
+      primaryCamera: 'Picora Mobile',
+    );
+  }
+
   void updateProfile(UserProfile updated) {
     _profile = updated;
-    _storage.saveProfile(updated);
+    _storage.saveProfile(updated, accountId: _currentAccount?.id);
+    if (_currentAccount != null) {
+      _currentAccount = _currentAccount!.copyWith(
+        name: updated.name,
+        username: updated.handle,
+      );
+      _auth.updateAccountMetadata(
+        accountId: _currentAccount!.id,
+        name: updated.name,
+        username: updated.handle,
+      );
+    }
     notifyListeners();
   }
 
@@ -431,27 +466,79 @@ class PicoraController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void signIn({required String name, required String email}) {
-    final cleanName = name.trim();
-    if (cleanName.isNotEmpty) {
-      final handleSlug = cleanName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '.');
-      _profile = _profile.copyWith(
-        name: cleanName,
-        handle: '@$handleSlug',
-      );
-      _storage.saveProfile(_profile);
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) async {
+    final result = await _auth.signIn(
+      email: email,
+      password: password,
+      rememberMe: rememberMe,
+    );
+    if (result.isSuccess && result.account != null) {
+      _currentAccount = result.account!;
+      _profile = _loadOrBuildProfile(_currentAccount!);
+      _onboardingDone = true;
+      await _storage.saveOnboardingDone(true);
+      notifyListeners();
     }
-    _signedIn = true;
+    return result;
+  }
+
+  Future<AuthResult> registerAccount({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.signUp(
+      name: name,
+      email: email,
+      password: password,
+      startSession: false,
+    );
+    if (result.isSuccess && result.account != null) {
+      final initialProfile = _loadOrBuildProfile(result.account!);
+      await _storage.saveProfile(initialProfile, accountId: result.account!.id);
+    }
+    return result;
+  }
+
+  Future<void> enterSessionForAccount(AuthAccount account) async {
+    await _auth.activateSession(account.id, rememberMe: true);
+    _currentAccount = account;
+    _profile = _loadOrBuildProfile(account);
     _onboardingDone = true;
-    _storage.saveSignedIn(true);
-    _storage.saveOnboardingDone(true);
+    await _storage.saveOnboardingDone(true);
     notifyListeners();
   }
 
-  void signOut() {
-    _signedIn = false;
+  Future<AuthResult> signInWithProvider({
+    required String provider,
+    required String name,
+    required String email,
+  }) async {
+    final result = await _auth.signInWithProvider(
+      provider: provider,
+      name: name,
+      email: email,
+    );
+    if (result.isSuccess && result.account != null) {
+      _currentAccount = result.account!;
+      _profile = _loadOrBuildProfile(_currentAccount!);
+      _onboardingDone = true;
+      await _storage.saveOnboardingDone(true);
+      notifyListeners();
+    }
+    return result;
+  }
+
+  bool accountEmailExists(String email) => _auth.emailExists(email);
+
+  Future<void> signOut() async {
+    await _auth.signOut();
+    _currentAccount = null;
     _showSplash = false;
-    _storage.saveSignedIn(false);
     notifyListeners();
   }
 

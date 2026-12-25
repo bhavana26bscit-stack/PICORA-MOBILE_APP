@@ -12,11 +12,24 @@ import '../../core/widgets/picora_motion.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
-    required this.onAuthenticated,
+    required this.onSignIn,
+    required this.onProviderSignIn,
+    this.onCheckEmailExists,
     this.onOpenSignUp,
   });
 
-  final void Function({required String name, required String email}) onAuthenticated;
+  /// Returns an error message on failure, or `null` when login succeeds.
+  final Future<String?> Function({
+    required String email,
+    required String password,
+    required bool rememberMe,
+  }) onSignIn;
+  final Future<String?> Function({
+    required String provider,
+    required String name,
+    required String email,
+  }) onProviderSignIn;
+  final bool Function(String email)? onCheckEmailExists;
   final VoidCallback? onOpenSignUp;
 
   @override
@@ -128,28 +141,25 @@ class _LoginScreenState extends State<LoginScreen> {
       _bannerError = null;
     });
 
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await Future<void>.delayed(const Duration(milliseconds: 220));
     if (!mounted) return;
 
-    setState(() => _submitting = false);
-    final email = _emailCtrl.text.trim();
-    final rawName = _nameCtrl.text.trim();
-    widget.onAuthenticated(
-      name: _isSignUp && rawName.isNotEmpty
-          ? rawName
-          : _titleFromEmail(email),
-      email: email,
+    final error = await widget.onSignIn(
+      email: _emailCtrl.text.trim(),
+      password: _passwordCtrl.text,
+      rememberMe: _rememberMe,
     );
-  }
+    if (!mounted) return;
 
-  String _titleFromEmail(String email) {
-    final local = email.split('@').first.replaceAll(RegExp(r'[._-]+'), ' ').trim();
-    if (local.isEmpty) return 'Elena Vance';
-    return local
-        .split(' ')
-        .where((s) => s.isNotEmpty)
-        .map((s) => '${s[0].toUpperCase()}${s.substring(1)}')
-        .join(' ');
+    setState(() {
+      _submitting = false;
+      if (error != null) {
+        _bannerError = error;
+      }
+    });
+    if (error != null) {
+      HapticFeedback.lightImpact();
+    }
   }
 
   Future<void> _showForgotPasswordDialog() async {
@@ -219,10 +229,15 @@ class _LoginScreenState extends State<LoginScreen> {
             onPressed: () {
               if (!(resetFormKey.currentState?.validate() ?? false)) return;
               final target = resetCtrl.text.trim();
+              final exists = widget.onCheckEmailExists?.call(target) ?? true;
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Reset link sent to $target'),
+                  content: Text(
+                    exists
+                        ? 'Reset link sent to $target'
+                        : 'No account found for $target. Sign up first.',
+                  ),
                 ),
               );
             },
@@ -632,11 +647,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                     children: [
                                       Expanded(
                                         child: OutlinedButton.icon(
-                                          onPressed: () =>
-                                              widget.onAuthenticated(
-                                            name: 'Elena Vance',
-                                            email: 'elena@picora.app',
-                                          ),
+                                          onPressed: () async {
+                                            final err =
+                                                await widget.onProviderSignIn(
+                                              provider: 'google',
+                                              name: 'Elena Vance',
+                                              email: 'elena@picora.app',
+                                            );
+                                            if (err != null && mounted) {
+                                              setState(() => _bannerError = err);
+                                            }
+                                          },
                                           icon: const Icon(
                                             Icons.g_mobiledata_rounded,
                                             size: 22,
@@ -647,11 +668,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                       const SizedBox(width: AppSpacing.sm),
                                       Expanded(
                                         child: OutlinedButton.icon(
-                                          onPressed: () =>
-                                              widget.onAuthenticated(
-                                            name: 'Elena Vance',
-                                            email: 'elena@picora.app',
-                                          ),
+                                          onPressed: () async {
+                                            final err =
+                                                await widget.onProviderSignIn(
+                                              provider: 'apple',
+                                              name: 'Elena Vance',
+                                              email: 'elena@picora.app',
+                                            );
+                                            if (err != null && mounted) {
+                                              setState(() => _bannerError = err);
+                                            }
+                                          },
                                           icon: const Icon(
                                             Icons.apple_rounded,
                                             size: 20,
