@@ -111,10 +111,60 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome back'), findsOneWidget);
-      expect(find.text('Sign In'), findsWidgets);
+      expect(find.text('Log In'), findsWidgets);
 
-      // Sign in using prefilled demo account
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+      // Submitting empty fields shows clear inline validation errors
+      await tester.tap(find.widgetWithText(FilledButton, 'Log In'));
+      await tester.pumpAndSettle();
+      expect(find.text('Email address is required'), findsOneWidget);
+      expect(find.text('Password is required'), findsOneWidget);
+      expect(
+        find.text('Please fix the highlighted fields before continuing.'),
+        findsOneWidget,
+      );
+
+      // Invalid email & short password show specific errors
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email address'),
+        'invalid-email',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        '1234',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Log In'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter a valid email address (e.g. name@domain.com)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Password must be at least 8 characters'),
+        findsOneWidget,
+      );
+
+      // Toggle show/hide password option
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+
+      // Forgot password dialog validates email cleanly
+      await tester.tap(find.text('Forgot password?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Forgot password'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Valid credentials log in smoothly into Home shell
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email address'),
+        'elena@picora.app',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'Picora2026',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Log In'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
