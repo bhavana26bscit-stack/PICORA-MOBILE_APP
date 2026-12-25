@@ -13,9 +13,11 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     required this.onAuthenticated,
+    this.onOpenSignUp,
   });
 
   final void Function({required String name, required String email}) onAuthenticated;
+  final VoidCallback? onOpenSignUp;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -83,6 +85,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _switchMode(bool signUp) {
+    if (signUp && widget.onOpenSignUp != null) {
+      widget.onOpenSignUp!();
+      return;
+    }
     if (_isSignUp == signUp) return;
     setState(() {
       _isSignUp = signUp;
@@ -664,13 +670,28 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: AppSpacing.lg),
                       FadeSlideIn(
                         delay: const Duration(milliseconds: 160),
-                        child: Text(
-                          'Private, offline-first gallery · Sync stays on your device',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: context.inkMuted,
+                        child: widget.onOpenSignUp == null
+                            ? Text(
+                                'Private, offline-first gallery · Sync stays on your device',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: context.inkMuted,
+                                    ),
+                              )
+                            : Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    'Don\'t have an account?',
+                                    style: Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                  TextButton(
+                                    onPressed: widget.onOpenSignUp,
+                                    child: const Text('Sign Up'),
+                                  ),
+                                ],
                               ),
-                        ),
                       ),
                     ],
                   ),

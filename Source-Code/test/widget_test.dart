@@ -171,6 +171,106 @@ void main() {
       expect(find.text('Your visual journal'), findsOneWidget);
     });
 
+    testWidgets('signup validates fields, confirms passwords, and creates account',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: false,
+        skipOnboarding: false,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      // Navigate from Login to dedicated Sign Up screen
+      await tester.tap(find.text('Sign Up').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Create your account'), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
+
+      // Submitting empty form shows all required errors
+      await tester.ensureVisible(
+        find.widgetWithText(FilledButton, 'Create Account'),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Full name is required'), findsOneWidget);
+      expect(find.text('Email address is required'), findsOneWidget);
+      expect(find.text('Password is required'), findsOneWidget);
+      expect(find.text('Please confirm your password'), findsOneWidget);
+      expect(
+        find.text('You must accept the terms to create an account'),
+        findsOneWidget,
+      );
+
+      // Enter valid name/email and mismatched passwords
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full name'),
+        'Maya Lin',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email address'),
+        'maya@picora.app',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'Picora2026!',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Confirm password'),
+        'Different123',
+      );
+      await tester.pumpAndSettle();
+
+      // Strength indicator updates live
+      expect(find.text('Very strong'), findsOneWidget);
+
+      // Independent visibility toggles work
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.tap(find.byTooltip('Show confirm password'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+      expect(find.byTooltip('Hide confirm password'), findsOneWidget);
+
+      // Fix confirm password & check mismatch error first
+      await tester.ensureVisible(
+        find.widgetWithText(FilledButton, 'Create Account'),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Passwords do not match'), findsOneWidget);
+
+      // Match password and accept terms
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Confirm password'),
+        'Picora2026!',
+      );
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.widgetWithText(FilledButton, 'Create Account'),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+
+      // Clear Account Created confirmation step
+      expect(find.text('Account Created!'), findsOneWidget);
+      expect(find.text('Maya Lin'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Enter Picora'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your visual journal'), findsOneWidget);
+      expect(ctrl.profile.name, 'Maya Lin');
+    });
+
     testWidgets('navigates across Home, Explore, Map, Saved, and Profile tabs',
         (tester) async {
       tester.view.physicalSize = const Size(430, 932);

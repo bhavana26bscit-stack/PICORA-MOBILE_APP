@@ -5,6 +5,7 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/picora_bottom_nav.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/signup_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/discover/discover_screen.dart';
 import 'features/home/home_screen.dart';
@@ -14,15 +15,22 @@ import 'features/profile/profile_screen.dart';
 import 'features/saved/saved_screen.dart';
 import 'state/picora_controller.dart';
 
-class PicoraApp extends StatelessWidget {
+class PicoraApp extends StatefulWidget {
   const PicoraApp({super.key, required this.controller});
 
   final PicoraController controller;
 
   @override
+  State<PicoraApp> createState() => _PicoraAppState();
+}
+
+class _PicoraAppState extends State<PicoraApp> {
+  bool _showSignUp = false;
+
+  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<PicoraController>.value(
-      value: controller,
+      value: widget.controller,
       child: Consumer<PicoraController>(
         builder: (context, ctrl, child) {
           final Widget screen;
@@ -32,11 +40,21 @@ class PicoraApp extends StatelessWidget {
               onComplete: ctrl.completeSplash,
             );
           } else if (!ctrl.isSignedIn) {
-            screen = LoginScreen(
-              key: const ValueKey('login'),
-              onAuthenticated: ({required name, required email}) =>
-                  ctrl.signIn(name: name, email: email),
-            );
+            screen = _showSignUp
+                ? SignUpScreen(
+                    key: const ValueKey('signup'),
+                    onBackToLogin: () => setState(() => _showSignUp = false),
+                    onAuthenticated: ({required name, required email}) {
+                      setState(() => _showSignUp = false);
+                      ctrl.signIn(name: name, email: email);
+                    },
+                  )
+                : LoginScreen(
+                    key: const ValueKey('login'),
+                    onOpenSignUp: () => setState(() => _showSignUp = true),
+                    onAuthenticated: ({required name, required email}) =>
+                        ctrl.signIn(name: name, email: email),
+                  );
           } else if (!ctrl.onboardingDone) {
             screen = OnboardingScreen(
               key: const ValueKey('onboarding'),
@@ -53,7 +71,7 @@ class PicoraApp extends StatelessWidget {
             darkTheme: AppTheme.dark(),
             themeMode: ctrl.themeMode,
             home: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 560),
+              duration: const Duration(milliseconds: 520),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) {
