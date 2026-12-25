@@ -238,6 +238,39 @@ class LocalAuthService {
     return updated;
   }
 
+  /// Updates the password hash for an authenticated account after verifying current password.
+  Future<AuthResult> changePassword({
+    required String accountId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (newPassword.length < 8) {
+      return const AuthResult.failure(
+        'New password must be at least 8 characters long.',
+      );
+    }
+    final accounts = List<AuthAccount>.from(_loadAccounts());
+    final idx = accounts.indexWhere((a) => a.id == accountId);
+    if (idx == -1) {
+      return const AuthResult.failure('Account could not be found.');
+    }
+    final current = accounts[idx];
+    if (current.provider == 'email') {
+      final expectedHash = _hashPassword(currentPassword, current.salt);
+      if (current.passwordHash != expectedHash) {
+        return const AuthResult.failure('Current password is incorrect.');
+      }
+    }
+    final newSalt = _generateSalt();
+    final updated = current.copyWith(
+      salt: newSalt,
+      passwordHash: _hashPassword(newPassword, newSalt),
+    );
+    accounts[idx] = updated;
+    await _storage.saveAccounts(accounts);
+    return AuthResult.success(updated);
+  }
+
   /// Checks if an email already exists locally (used by Forgot Password validation).
   bool emailExists(String email) {
     final clean = _normalizeEmail(email);

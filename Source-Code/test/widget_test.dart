@@ -407,7 +407,11 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsOneWidget);
-      expect(find.text('Elena Vance'), findsOneWidget);
+      expect(find.text('Personal Information'), findsOneWidget);
+      expect(find.text('Language Preferences'), findsOneWidget);
+      expect(find.text('Account Settings'), findsOneWidget);
+      expect(find.text('Saved Places'), findsOneWidget);
+      expect(find.text('Elena Vance'), findsWidgets);
       expect(find.text('elena@picora.app'), findsOneWidget);
     });
 
@@ -447,27 +451,36 @@ void main() {
       expect(ctrl.profile.name, 'Sofia Reyes');
       expect(ctrl.profile.handle, '@sofia.frames');
       expect(ctrl.currentAccount!.name, 'Sofia Reyes');
-      expect(find.text('Sofia Reyes'), findsOneWidget);
+      expect(find.text('Sofia Reyes'), findsWidgets);
 
       // Select Language from searchable bottom sheet
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -320));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -680));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Language'));
+      await tester.tap(find.text('All 10 languages'));
       await tester.pumpAndSettle();
       expect(find.text('Select Language'), findsOneWidget);
-      await tester.tap(find.text('Español'));
+      await tester.tap(find.text('Italiano'));
       await tester.pumpAndSettle();
-      expect(ctrl.languageCode, 'es');
-      expect(find.text('ES'), findsOneWidget);
+      expect(ctrl.languageCode, 'it');
+      expect(find.text('IT'), findsOneWidget);
 
-      // Toggle notification setting
-      await tester.ensureVisible(find.text('Notifications'));
+      // Toggle notification setting inside Account Settings
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -480));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Notifications'));
       await tester.pumpAndSettle();
       expect(ctrl.notificationsEnabled, isFalse);
 
+      // Verify Change Password modal opens and validates
+      await tester.tap(find.text('Change password'));
+      await tester.pumpAndSettle();
+      expect(find.text('Update Password'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Update Password'))).pop();
+      await tester.pumpAndSettle();
+
       // Logout opens confirmation dialog and returns to Login screen
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -650));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -1000));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Log Out'));
       await tester.pumpAndSettle();

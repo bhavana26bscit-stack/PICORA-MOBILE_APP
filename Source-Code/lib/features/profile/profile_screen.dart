@@ -30,16 +30,66 @@ class _LanguageOption {
 }
 
 const List<_LanguageOption> _kLanguages = [
-  _LanguageOption(code: 'en', name: 'English', nativeName: 'English', region: 'United States'),
-  _LanguageOption(code: 'es', name: 'Spanish', nativeName: 'Español', region: 'España'),
-  _LanguageOption(code: 'fr', name: 'French', nativeName: 'Français', region: 'France'),
-  _LanguageOption(code: 'de', name: 'German', nativeName: 'Deutsch', region: 'Deutschland'),
-  _LanguageOption(code: 'it', name: 'Italian', nativeName: 'Italiano', region: 'Italia'),
-  _LanguageOption(code: 'pt', name: 'Portuguese', nativeName: 'Português', region: 'Portugal'),
-  _LanguageOption(code: 'ja', name: 'Japanese', nativeName: '日本語', region: '日本'),
-  _LanguageOption(code: 'ko', name: 'Korean', nativeName: '한국어', region: '대한민국'),
-  _LanguageOption(code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', region: 'भारत'),
-  _LanguageOption(code: 'ar', name: 'Arabic', nativeName: 'العربية', region: 'العالم العربي'),
+  _LanguageOption(
+    code: 'en',
+    name: 'English',
+    nativeName: 'English',
+    region: 'United States',
+  ),
+  _LanguageOption(
+    code: 'es',
+    name: 'Spanish',
+    nativeName: 'Español',
+    region: 'España',
+  ),
+  _LanguageOption(
+    code: 'fr',
+    name: 'French',
+    nativeName: 'Français',
+    region: 'France',
+  ),
+  _LanguageOption(
+    code: 'de',
+    name: 'German',
+    nativeName: 'Deutsch',
+    region: 'Deutschland',
+  ),
+  _LanguageOption(
+    code: 'it',
+    name: 'Italian',
+    nativeName: 'Italiano',
+    region: 'Italia',
+  ),
+  _LanguageOption(
+    code: 'pt',
+    name: 'Portuguese',
+    nativeName: 'Português',
+    region: 'Portugal',
+  ),
+  _LanguageOption(
+    code: 'ja',
+    name: 'Japanese',
+    nativeName: '日本語',
+    region: '日本',
+  ),
+  _LanguageOption(
+    code: 'ko',
+    name: 'Korean',
+    nativeName: '한국어',
+    region: '대한민국',
+  ),
+  _LanguageOption(
+    code: 'hi',
+    name: 'Hindi',
+    nativeName: 'हिन्दी',
+    region: 'भारत',
+  ),
+  _LanguageOption(
+    code: 'ar',
+    name: 'Arabic',
+    nativeName: 'العربية',
+    region: 'العالم العربي',
+  ),
 ];
 
 _LanguageOption _languageByCode(String code) => _kLanguages.firstWhere(
@@ -47,11 +97,17 @@ _LanguageOption _languageByCode(String code) => _kLanguages.firstWhere(
       orElse: () => _kLanguages.first,
     );
 
-/// Detailed blue-and-white user profile page with editable profile photo,
-/// username, bio, stats, Edit Profile modal, Settings controls, Language
-/// selector sheet, and confirmed Logout flow.
+/// Executive blue-and-white Profile page combining hero identity card, interactive
+/// Saved Places stats, structured Personal Information card, validated Profile
+/// Editing, Account Settings (including Change Password), Language Preferences,
+/// Appearance toggle, and confirmed Log Out flow.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    super.key,
+    this.onOpenSaved,
+  });
+
+  final VoidCallback? onOpenSaved;
 
   Future<void> _showAvatarPickerSheet(
     BuildContext context,
@@ -87,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: _SheetIcon(icon: Icons.photo_library_outlined),
+                leading: const _SheetIcon(icon: Icons.photo_library_outlined),
                 title: const Text('Choose from gallery'),
                 onTap: () async {
                   Navigator.of(ctx).pop();
@@ -106,7 +162,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: _SheetIcon(icon: Icons.camera_alt_outlined),
+                leading: const _SheetIcon(icon: Icons.camera_alt_outlined),
                 title: const Text('Take a photo'),
                 onTap: () async {
                   Navigator.of(ctx).pop();
@@ -127,16 +183,16 @@ class ProfileScreen extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
-                    width: 40,
-                    height: 40,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
                       color: AppColors.crimson.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(11),
                     ),
                     child: const Icon(
                       Icons.delete_outline_rounded,
                       color: AppColors.crimson,
-                      size: 20,
+                      size: 19,
                     ),
                   ),
                   title: const Text(
@@ -147,7 +203,9 @@ class ProfileScreen extends StatelessWidget {
                     ctrl.updateProfile(ctrl.profile.copyWith(clearAvatar: true));
                     Navigator.of(ctx).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Reverted to initials avatar')),
+                      const SnackBar(
+                        content: Text('Reverted to initials avatar'),
+                      ),
                     );
                   },
                 ),
@@ -166,9 +224,10 @@ class ProfileScreen extends StatelessWidget {
     final p = ctrl.profile;
     final nameCtrl = TextEditingController(text: p.name);
     final handleCtrl = TextEditingController(text: p.handle);
+    final phoneCtrl = TextEditingController(text: p.phone);
     final locCtrl = TextEditingController(text: p.location);
-    final bioCtrl = TextEditingController(text: p.bio);
     final gearCtrl = TextEditingController(text: p.primaryCamera);
+    final bioCtrl = TextEditingController(text: p.bio);
 
     await showModalBottomSheet<void>(
       context: context,
@@ -194,7 +253,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Update your public name, username, bio, and camera kit.',
+                  'Keep your personal details, bio, and camera kit up to date.',
                   style: Theme.of(ctx).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -228,6 +287,16 @@ class ProfileScreen extends StatelessWidget {
                     }
                     return null;
                   },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextFormField(
+                  controller: phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Phone number',
+                    hintText: '+1 555 0100',
+                    prefixIcon: Icon(Icons.phone_outlined, size: 20),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 TextFormField(
@@ -281,6 +350,7 @@ class ProfileScreen extends StatelessWidget {
                           p.copyWith(
                             name: nameCtrl.text.trim(),
                             handle: normalizedHandle,
+                            phone: phoneCtrl.text.trim(),
                             location: locCtrl.text.trim(),
                             primaryCamera: gearCtrl.text.trim(),
                             bio: bioCtrl.text.trim(),
@@ -300,6 +370,197 @@ class ProfileScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _showChangePasswordSheet(
+    BuildContext context,
+    PicoraController ctrl,
+  ) async {
+    final formKey = GlobalKey<FormState>();
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    bool obscureCurrent = true;
+    bool obscureNew = true;
+    String? inlineError;
+    bool saving = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final inset = MediaQuery.viewInsetsOf(ctx).bottom;
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.xs,
+              AppSpacing.xl,
+              inset + AppSpacing.xl,
+            ),
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Change Password',
+                    style: AppTypography.editorialHeadline(ctx.inkPrimary),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Enter your current password and choose a strong new one.',
+                    style: Theme.of(ctx).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (inlineError != null)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.crimson.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.crimson.withValues(alpha: 0.30),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            color: AppColors.crimson,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              inlineError!,
+                              style: const TextStyle(
+                                color: AppColors.crimson,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  TextFormField(
+                    controller: currentCtrl,
+                    obscureText: obscureCurrent,
+                    decoration: InputDecoration(
+                      labelText: 'Current password',
+                      prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          obscureCurrent
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 20,
+                        ),
+                        onPressed: () => setSheetState(
+                          () => obscureCurrent = !obscureCurrent,
+                        ),
+                      ),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Enter current password' : null,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFormField(
+                    controller: newCtrl,
+                    obscureText: obscureNew,
+                    decoration: InputDecoration(
+                      labelText: 'New password',
+                      prefixIcon: const Icon(Icons.lock_reset_rounded, size: 20),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          obscureNew
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 20,
+                        ),
+                        onPressed: () =>
+                            setSheetState(() => obscureNew = !obscureNew),
+                      ),
+                    ),
+                    validator: (v) {
+                      if (v == null || v.length < 8) {
+                        return 'Use at least 8 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFormField(
+                    controller: confirmCtrl,
+                    obscureText: obscureNew,
+                    decoration: const InputDecoration(
+                      labelText: 'Confirm new password',
+                      prefixIcon: Icon(Icons.verified_user_outlined, size: 20),
+                    ),
+                    validator: (v) {
+                      if (v != newCtrl.text) return 'Passwords do not match';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: AppColors.brandGradient,
+                        borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      ),
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: saving
+                            ? null
+                            : () async {
+                                if (!(formKey.currentState?.validate() ?? false)) {
+                                  return;
+                                }
+                                setSheetState(() {
+                                  saving = true;
+                                  inlineError = null;
+                                });
+                                final res = await ctrl.changePassword(
+                                  currentPassword: currentCtrl.text,
+                                  newPassword: newCtrl.text,
+                                );
+                                if (!ctx.mounted) return;
+                                if (!res.isSuccess) {
+                                  setSheetState(() {
+                                    saving = false;
+                                    inlineError = res.errorMessage;
+                                  });
+                                  return;
+                                }
+                                Navigator.of(ctx).pop();
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Password updated securely'),
+                                    ),
+                                  );
+                                }
+                              },
+                        child: Text(saving ? 'Updating…' : 'Update Password'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -502,7 +763,7 @@ class ProfileScreen extends StatelessWidget {
 
     if (confirmed == true) {
       HapticFeedback.mediumImpact();
-      ctrl.signOut();
+      await ctrl.signOut();
     }
   }
 
@@ -512,6 +773,7 @@ class ProfileScreen extends StatelessWidget {
     final profile = ctrl.profile;
     final account = ctrl.currentAccount;
     final currentLang = _languageByCode(ctrl.languageCode);
+    final quickLanguages = _kLanguages.where((l) => ['en', 'es', 'fr', 'ja'].contains(l.code)).toList();
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
@@ -532,14 +794,14 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Top header
+                    // Header
                     Row(
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('CREATOR', style: AppTypography.eyebrow(context)),
+                              Text('ACCOUNT', style: AppTypography.eyebrow(context)),
                               const SizedBox(height: 4),
                               Text(
                                 'Profile',
@@ -578,7 +840,7 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    // Hero Profile Card with gradient banner & overlapping avatar
+                    // Executive Hero Profile Card
                     Container(
                       decoration: BoxDecoration(
                         color: context.surfaceColor,
@@ -590,14 +852,13 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Sapphire cover banner + avatar overlay
                           SizedBox(
-                            height: 112,
+                            height: 118,
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  height: 76,
+                                  height: 80,
                                   decoration: const BoxDecoration(
                                     gradient: LinearGradient(
                                       begin: Alignment.topLeft,
@@ -608,45 +869,74 @@ class ProfileScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  child: Align(
-                                    alignment: Alignment.topRight,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.18),
-                                          borderRadius: BorderRadius.circular(
-                                            AppSpacing.pillRadius,
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'PRO MEMBER',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9.5,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.0,
+                                  child: Stack(
+                                    children: [
+                                      Positioned(
+                                        right: -24,
+                                        top: -28,
+                                        child: Container(
+                                          width: 110,
+                                          height: 110,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white.withValues(alpha: 0.08),
                                           ),
                                         ),
                                       ),
-                                    ),
+                                      Align(
+                                        alignment: Alignment.topRight,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(12),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(alpha: 0.20),
+                                              borderRadius: BorderRadius.circular(
+                                                AppSpacing.pillRadius,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.verified_rounded,
+                                                  size: 12,
+                                                  color: Colors.white,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  account != null
+                                                      ? '${account.provider.toUpperCase()} ACTIVE'
+                                                      : 'PRO MEMBER',
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    letterSpacing: 0.9,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 Positioned(
                                   left: AppSpacing.lg,
-                                  top: 32,
+                                  top: 34,
                                   child: GestureDetector(
                                     onTap: () =>
                                         _showAvatarPickerSheet(context, ctrl),
                                     child: Stack(
                                       children: [
                                         Container(
-                                          width: 80,
-                                          height: 80,
+                                          width: 82,
+                                          height: 82,
                                           padding: const EdgeInsets.all(3),
                                           decoration: BoxDecoration(
                                             color: context.surfaceColor,
@@ -706,7 +996,7 @@ class ProfileScreen extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(
                               AppSpacing.lg,
-                              8,
+                              6,
                               AppSpacing.lg,
                               AppSpacing.lg,
                             ),
@@ -720,149 +1010,24 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Wrap(
-                                  spacing: 10,
-                                  runSpacing: 4,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text(
-                                      profile.handle,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: context.accentColor,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    if (profile.location.isNotEmpty)
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.location_on_outlined,
-                                            size: 13,
-                                            color: context.inkMuted,
-                                          ),
-                                          const SizedBox(width: 2),
-                                          Text(
-                                            profile.location,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
-                                          ),
-                                        ],
+                                Text(
+                                  profile.handle,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: context.accentColor,
+                                        fontWeight: FontWeight.w700,
                                       ),
-                                  ],
                                 ),
-                                    if (account != null) ...[
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.mail_outline_rounded,
-                                            size: 13.5,
-                                            color: context.inkMuted,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Expanded(
-                                            child: Text(
-                                              account.email,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall
-                                                  ?.copyWith(
-                                                    color: context.inkSecondary,
-                                                  ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                    if (profile.bio.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
+                                if (profile.bio.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
                                   Text(
                                     profile.bio,
-                                    style: Theme.of(context).textTheme.bodyLarge,
-                                  ),
-                                ],
-                                if (profile.primaryCamera.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: context.accentSoftColor,
-                                      borderRadius: BorderRadius.circular(
-                                        AppSpacing.pillRadius,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.camera_outlined,
-                                          size: 14,
-                                          color: context.accentColor,
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                          color: context.inkPrimary,
+                                          height: 1.45,
                                         ),
-                                        const SizedBox(width: 6),
-                                        Flexible(
-                                          child: Text(
-                                            profile.primaryCamera,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.exifMono(
-                                              context.accentColor,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                                if (account != null) ...[
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 6,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: context.surfaceMutedColor,
-                                          borderRadius: BorderRadius.circular(
-                                            AppSpacing.pillRadius,
-                                          ),
-                                          border: Border.all(
-                                            color: context.hairlineColor,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${account.provider.toUpperCase()} · SESSION ACTIVE',
-                                          style: TextStyle(
-                                            fontSize: 9.5,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.7,
-                                            color: context.accentColor,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        'Member since ${Formatters.monthYear(account.createdAt)}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(color: context.inkMuted),
-                                      ),
-                                    ],
                                   ),
                                 ],
                               ],
@@ -872,9 +1037,9 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    // Stats strip
+                    // Interactive Stats Strip highlighting Saved Places count
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         color: context.surfaceColor,
                         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
@@ -884,7 +1049,14 @@ class ProfileScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           _StatCell(
-                            label: 'Frames',
+                            label: 'Saved Places',
+                            value: '${ctrl.favoritePhotos.length}',
+                            highlight: true,
+                            onTap: onOpenSaved,
+                          ),
+                          _Divider(),
+                          _StatCell(
+                            label: 'Photos',
                             value: '${ctrl.activePhotos.length}',
                           ),
                           _Divider(),
@@ -894,13 +1066,197 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           _Divider(),
                           _StatCell(
-                            label: 'Favorites',
-                            value: '${ctrl.favoritePhotos.length}',
-                          ),
-                          _Divider(),
-                          _StatCell(
                             label: 'Edited',
                             value: '${ctrl.editedPhotos.length}',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    // Personal Information Section
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Personal Information',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => _showEditProfileSheet(context, ctrl),
+                          child: const Text('Edit'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.surfaceColor,
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                        border: Border.all(color: context.hairlineColor),
+                        boxShadow: AppSpacing.cardShadow(context),
+                      ),
+                      child: Column(
+                        children: [
+                          _InfoRow(
+                            icon: Icons.person_outline_rounded,
+                            label: 'Full Name',
+                            value: profile.name,
+                          ),
+                          const Divider(height: 1),
+                          _InfoRow(
+                            icon: Icons.alternate_email_rounded,
+                            label: 'Username',
+                            value: profile.handle,
+                          ),
+                          if (account != null) ...[
+                            const Divider(height: 1),
+                            _InfoRow(
+                              icon: Icons.mail_outline_rounded,
+                              label: 'Email Address',
+                              value: account.email,
+                            ),
+                          ],
+                          if (profile.phone.isNotEmpty) ...[
+                            const Divider(height: 1),
+                            _InfoRow(
+                              icon: Icons.phone_outlined,
+                              label: 'Phone Number',
+                              value: profile.phone,
+                            ),
+                          ],
+                          if (profile.location.isNotEmpty) ...[
+                            const Divider(height: 1),
+                            _InfoRow(
+                              icon: Icons.location_on_outlined,
+                              label: 'Location',
+                              value: profile.location,
+                            ),
+                          ],
+                          if (profile.primaryCamera.isNotEmpty) ...[
+                            const Divider(height: 1),
+                            _InfoRow(
+                              icon: Icons.camera_outlined,
+                              label: 'Camera Kit',
+                              value: profile.primaryCamera,
+                            ),
+                          ],
+                          if (account != null) ...[
+                            const Divider(height: 1),
+                            _InfoRow(
+                              icon: Icons.calendar_today_outlined,
+                              label: 'Member Since',
+                              value: Formatters.monthYear(account.createdAt),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    // Language Preferences Section
+                    Text(
+                      'Language Preferences',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: context.surfaceColor,
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                        border: Border.all(color: context.hairlineColor),
+                        boxShadow: AppSpacing.cardShadow(context),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const _SheetIcon(icon: Icons.language_rounded),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      currentLang.nativeName,
+                                      style: Theme.of(context).textTheme.titleSmall,
+                                    ),
+                                    Text(
+                                      '${currentLang.name} · ${currentLang.region}',
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.accentSoftColor,
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.pillRadius,
+                                  ),
+                                ),
+                                child: Text(
+                                  currentLang.code.toUpperCase(),
+                                  style: TextStyle(
+                                    color: context.accentColor,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              ...quickLanguages.map((lang) {
+                                final selected = ctrl.languageCode == lang.code;
+                                return ChoiceChip(
+                                  label: Text(lang.nativeName),
+                                  selected: selected,
+                                  showCheckmark: false,
+                                  selectedColor: context.accentColor,
+                                  backgroundColor: context.surfaceMutedColor,
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? Colors.white
+                                        : context.inkPrimary,
+                                  ),
+                                  side: BorderSide(
+                                    color: selected
+                                        ? context.accentColor
+                                        : context.hairlineColor,
+                                  ),
+                                  onSelected: (_) {
+                                    HapticFeedback.selectionClick();
+                                    ctrl.setLanguageCode(lang.code);
+                                  },
+                                );
+                              }),
+                              ActionChip(
+                                avatar: Icon(
+                                  Icons.more_horiz_rounded,
+                                  size: 16,
+                                  color: context.accentColor,
+                                ),
+                                label: const Text('All 10 languages'),
+                                onPressed: () =>
+                                    _showLanguageSheet(context, ctrl),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -943,9 +1299,9 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    // Settings section
+                    // Account Settings Section
                     Text(
-                      'Settings',
+                      'Account Settings',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 10),
@@ -959,55 +1315,21 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           ListTile(
-                            leading: _SheetIcon(icon: Icons.language_rounded),
-                            title: const Text('Language'),
-                            subtitle: Text(
-                              '${currentLang.nativeName} · ${currentLang.region}',
+                            leading: const _SheetIcon(
+                              icon: Icons.lock_reset_rounded,
                             ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: context.accentSoftColor,
-                                    borderRadius: BorderRadius.circular(
-                                      AppSpacing.pillRadius,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    currentLang.code.toUpperCase(),
-                                    style: TextStyle(
-                                      color: context.accentColor,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.chevron_right_rounded),
-                              ],
-                            ),
-                            onTap: () => _showLanguageSheet(context, ctrl),
-                          ),
-                          const Divider(height: 1),
-                          SwitchListTile(
-                            value: ctrl.compactGrid,
-                            onChanged: ctrl.setCompactGrid,
-                            secondary: _SheetIcon(icon: Icons.grid_on_rounded),
-                            title: const Text('Compact 3-column feed'),
+                            title: const Text('Change password'),
                             subtitle: const Text(
-                              'Show denser contact-sheet tiles on Home',
+                              'Protected locally with salted SHA-256 hash',
                             ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => _showChangePasswordSheet(context, ctrl),
                           ),
                           const Divider(height: 1),
                           SwitchListTile(
                             value: ctrl.notificationsEnabled,
                             onChanged: ctrl.setNotificationsEnabled,
-                            secondary: _SheetIcon(
+                            secondary: const _SheetIcon(
                               icon: Icons.notifications_none_rounded,
                             ),
                             title: const Text('Notifications'),
@@ -1017,9 +1339,21 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const Divider(height: 1),
                           SwitchListTile(
+                            value: ctrl.compactGrid,
+                            onChanged: ctrl.setCompactGrid,
+                            secondary: const _SheetIcon(
+                              icon: Icons.grid_on_rounded,
+                            ),
+                            title: const Text('Compact 3-column feed'),
+                            subtitle: const Text(
+                              'Show denser contact-sheet tiles on Home',
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
                             value: ctrl.autoSaveExif,
                             onChanged: ctrl.setAutoSaveExif,
-                            secondary: _SheetIcon(
+                            secondary: const _SheetIcon(
                               icon: Icons.camera_enhance_outlined,
                             ),
                             title: const Text('Preserve EXIF metadata'),
@@ -1031,7 +1365,7 @@ class ProfileScreen extends StatelessWidget {
                           SwitchListTile(
                             value: ctrl.wifiOnlyBackup,
                             onChanged: ctrl.setWifiOnlyBackup,
-                            secondary: _SheetIcon(icon: Icons.wifi_rounded),
+                            secondary: const _SheetIcon(icon: Icons.wifi_rounded),
                             title: const Text('Wi-Fi only sync'),
                             subtitle: const Text(
                               'Avoid mobile data when archiving high-res frames',
@@ -1039,7 +1373,9 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const Divider(height: 1),
                           ListTile(
-                            leading: _SheetIcon(icon: Icons.offline_pin_outlined),
+                            leading: const _SheetIcon(
+                              icon: Icons.offline_pin_outlined,
+                            ),
                             title: const Text('Offline-first archive'),
                             subtitle: const Text(
                               'All frames, edits, and notes stay on device',
@@ -1070,9 +1406,9 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    // Account & App section
+                    // Support & App Section
                     Text(
-                      'Account & Support',
+                      'App & Support',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 10),
@@ -1086,7 +1422,7 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           ListTile(
-                            leading: _SheetIcon(
+                            leading: const _SheetIcon(
                               icon: Icons.auto_awesome_outlined,
                             ),
                             title: const Text('Replay splash screen'),
@@ -1095,7 +1431,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const Divider(height: 1),
                           ListTile(
-                            leading: _SheetIcon(
+                            leading: const _SheetIcon(
                               icon: Icons.play_circle_outline_rounded,
                             ),
                             title: const Text('Replay introduction'),
@@ -1104,7 +1440,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const Divider(height: 1),
                           ListTile(
-                            leading: _SheetIcon(icon: Icons.restore_rounded),
+                            leading: const _SheetIcon(icon: Icons.restore_rounded),
                             title: const Text('Reset sample library'),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () {
@@ -1118,7 +1454,9 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           const Divider(height: 1),
                           ListTile(
-                            leading: _SheetIcon(icon: Icons.info_outline_rounded),
+                            leading: const _SheetIcon(
+                              icon: Icons.info_outline_rounded,
+                            ),
                             title: const Text('About Picora'),
                             subtitle: Text('Version ${AppConstants.appVersion}'),
                             trailing: const Icon(Icons.chevron_right_rounded),
@@ -1160,6 +1498,64 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: context.accentSoftColor,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 17, color: context.accentColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.inkMuted,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: context.inkPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1256,23 +1652,51 @@ class _SheetIcon extends StatelessWidget {
 }
 
 class _StatCell extends StatelessWidget {
-  const _StatCell({required this.label, required this.value});
+  const _StatCell({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+    this.onTap,
+  });
+
   final String label;
   final String value;
+  final bool highlight;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final content = Column(
+      children: [
+        Text(
+          value,
+          style: AppTypography.editorialHeadline(
+            highlight ? context.accentColor : context.inkPrimary,
+          ).copyWith(fontSize: 22),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: highlight ? context.accentColor : context.inkSecondary,
+                fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 10.5,
+              ),
+        ),
+      ],
+    );
+
+    if (onTap == null) return Expanded(child: content);
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: AppTypography.editorialHeadline(context.inkPrimary)
-                .copyWith(fontSize: 22),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ],
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+          child: content,
+        ),
       ),
     );
   }

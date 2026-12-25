@@ -535,6 +535,26 @@ class PicoraController extends ChangeNotifier {
 
   bool accountEmailExists(String email) => _auth.emailExists(email);
 
+  Future<AuthResult> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final account = _currentAccount;
+    if (account == null) {
+      return const AuthResult.failure('Please log in to update your password.');
+    }
+    final result = await _auth.changePassword(
+      accountId: account.id,
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    if (result.isSuccess && result.account != null) {
+      _currentAccount = result.account!;
+      notifyListeners();
+    }
+    return result;
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
     _currentAccount = null;

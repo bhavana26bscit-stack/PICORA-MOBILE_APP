@@ -6,6 +6,7 @@ class UserProfile {
     this.bio =
         'Visual diarist chasing quiet architecture, coastal dusk, and honest 35mm light.',
     this.location = 'Lisbon, Portugal',
+    this.phone = '+351 912 345 678',
     this.primaryCamera = 'Leica M6 · 35mm f/2 Summicron',
     this.avatarAsset = '',
     this.avatarBase64,
@@ -15,6 +16,7 @@ class UserProfile {
   final String handle;
   final String bio;
   final String location;
+  final String phone;
   final String primaryCamera;
   final String avatarAsset;
   final String? avatarBase64;
@@ -31,6 +33,7 @@ class UserProfile {
     String? handle,
     String? bio,
     String? location,
+    String? phone,
     String? primaryCamera,
     String? avatarAsset,
     String? avatarBase64,
@@ -41,6 +44,7 @@ class UserProfile {
         handle: handle ?? this.handle,
         bio: bio ?? this.bio,
         location: location ?? this.location,
+        phone: phone ?? this.phone,
         primaryCamera: primaryCamera ?? this.primaryCamera,
         avatarAsset: avatarAsset ?? this.avatarAsset,
         avatarBase64: clearAvatar ? null : (avatarBase64 ?? this.avatarBase64),
@@ -51,6 +55,7 @@ class UserProfile {
         'handle': handle,
         'bio': bio,
         'location': location,
+        'phone': phone,
         'primaryCamera': primaryCamera,
         'avatarAsset': avatarAsset,
         'avatarBase64': avatarBase64,
@@ -61,6 +66,7 @@ class UserProfile {
         handle: json['handle'] as String? ?? '@elenavance.film',
         bio: json['bio'] as String? ?? '',
         location: json['location'] as String? ?? '',
+        phone: json['phone'] as String? ?? '',
         primaryCamera: json['primaryCamera'] as String? ?? '',
         avatarAsset: json['avatarAsset'] as String? ?? '',
         avatarBase64: json['avatarBase64'] as String?,

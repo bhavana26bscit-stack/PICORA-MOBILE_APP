@@ -152,7 +152,7 @@ class _PicoraShellState extends State<_PicoraShell> {
           const DiscoverScreen(),
           const MapScreen(),
           SavedScreen(onExplore: () => setState(() => _tabIndex = 1)),
-          const ProfileScreen(),
+          ProfileScreen(onOpenSaved: () => setState(() => _tabIndex = 3)),
         ],
       ),
       bottomNavigationBar: PicoraBottomNav(
