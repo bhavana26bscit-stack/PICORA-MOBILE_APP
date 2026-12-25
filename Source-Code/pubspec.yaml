@@ -1,0 +1,29 @@
+name: picora
+description: "Picora — Editorial photo journal, curated gallery, and creative studio."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.6
+  flutter_staggered_grid_view: ^0.7.0
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  uuid: ^4.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
