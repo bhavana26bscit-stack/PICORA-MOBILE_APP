@@ -693,6 +693,35 @@ class ProfileScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+                        Tooltip(
+                          message: tr.settingsTitle,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: AppSpacing.cardShadow(context),
+                            ),
+                            child: Material(
+                              color: context.surfaceColor,
+                              shape: CircleBorder(
+                                side: BorderSide(color: context.hairlineColor),
+                              ),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => AppRouter.openSettings(context),
+                                child: SizedBox(
+                                  width: 42,
+                                  height: 42,
+                                  child: Icon(
+                                    Icons.settings_outlined,
+                                    size: 19,
+                                    color: context.accentColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
                         DecoratedBox(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,

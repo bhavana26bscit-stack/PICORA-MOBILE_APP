@@ -35,6 +35,9 @@ class PicoraController extends ChangeNotifier {
   bool _notificationsEnabled = true;
   bool _autoSaveExif = true;
   bool _wifiOnlyBackup = true;
+  bool _privateProfile = false;
+  bool _locationEnabled = true;
+  bool _analyticsEnabled = false;
   List<String> _recentSearches = [];
 
   String _activeCategory = 'All';
@@ -61,6 +64,9 @@ class PicoraController extends ChangeNotifier {
     _notificationsEnabled = _storage.loadNotificationsEnabled();
     _autoSaveExif = _storage.loadAutoSaveExif();
     _wifiOnlyBackup = _storage.loadWifiOnlyBackup();
+    _privateProfile = _storage.loadPrivateProfile();
+    _locationEnabled = _storage.loadLocationEnabled();
+    _analyticsEnabled = _storage.loadAnalyticsEnabled();
     _recentSearches = _storage.loadRecentSearches();
   }
 
@@ -76,6 +82,9 @@ class PicoraController extends ChangeNotifier {
   bool get notificationsEnabled => _notificationsEnabled;
   bool get autoSaveExif => _autoSaveExif;
   bool get wifiOnlyBackup => _wifiOnlyBackup;
+  bool get privateProfile => _privateProfile;
+  bool get locationEnabled => _locationEnabled;
+  bool get analyticsEnabled => _analyticsEnabled;
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
   List<AppNotification> get notifications {
     final sorted = [..._notifications]
@@ -517,6 +526,33 @@ class PicoraController extends ChangeNotifier {
     if (_wifiOnlyBackup == enabled) return;
     _wifiOnlyBackup = enabled;
     _storage.saveWifiOnlyBackup(enabled);
+    notifyListeners();
+  }
+
+  void setPrivateProfile(bool enabled) {
+    if (_privateProfile == enabled) return;
+    _privateProfile = enabled;
+    _storage.savePrivateProfile(enabled);
+    notifyListeners();
+  }
+
+  void setLocationEnabled(bool enabled) {
+    if (_locationEnabled == enabled) return;
+    _locationEnabled = enabled;
+    _storage.saveLocationEnabled(enabled);
+    notifyListeners();
+  }
+
+  void setAnalyticsEnabled(bool enabled) {
+    if (_analyticsEnabled == enabled) return;
+    _analyticsEnabled = enabled;
+    _storage.saveAnalyticsEnabled(enabled);
+    notifyListeners();
+  }
+
+  void clearSearchHistory() {
+    _recentSearches = [];
+    _storage.saveRecentSearches(_recentSearches);
     notifyListeners();
   }
 

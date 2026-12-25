@@ -836,5 +836,133 @@ void main() {
       expect(ctrl.notifications, isEmpty);
       expect(find.text('You\'re all caught up'), findsOneWidget);
     });
+
+    test('privacy settings and search history persist across app restarts',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await PicoraStorage.create();
+      final ctrl = PicoraController(storage: storage);
+
+      expect(ctrl.privateProfile, isFalse);
+      expect(ctrl.locationEnabled, isTrue);
+      expect(ctrl.analyticsEnabled, isFalse);
+
+      ctrl.setPrivateProfile(true);
+      ctrl.setLocationEnabled(false);
+      ctrl.setAnalyticsEnabled(true);
+      ctrl.commitRecentSearch('Santorini');
+      ctrl.commitRecentSearch('Kyoto');
+      expect(ctrl.recentSearches.take(2).toList(), ['Kyoto', 'Santorini']);
+
+      // Simulate restart
+      final restarted = PicoraController(storage: storage);
+      expect(restarted.privateProfile, isTrue);
+      expect(restarted.locationEnabled, isFalse);
+      expect(restarted.analyticsEnabled, isTrue);
+      expect(restarted.recentSearches.take(2).toList(), ['Kyoto', 'Santorini']);
+
+      restarted.clearSearchHistory();
+      expect(restarted.recentSearches, isEmpty);
+
+      final afterClear = PicoraController(storage: storage);
+      expect(afterClear.recentSearches, isEmpty);
+    });
+
+    testWidgets(
+        'settings screen opens from Profile, updates preferences, opens Help FAQ, and logs out',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      ctrl.commitRecentSearch('Amalfi Coast');
+
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.text('Profile'),
+      ));
+      await tester.pumpAndSettle();
+
+      // Open Settings screen from header gear icon
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('PREFERENCES & PRIVACY'), findsOneWidget);
+      expect(find.text('Account Information'), findsOneWidget);
+      expect(find.text('Language Preferences'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
+
+      // Switch language inside Settings to Tamil and back to English
+      await tester.tap(find.widgetWithText(ChoiceChip, 'தமிழ்'));
+      await tester.pumpAndSettle();
+      expect(ctrl.languageCode, 'ta');
+      expect(find.text('விருப்பங்கள் & தனியுரிமை'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'English'));
+      await tester.pumpAndSettle();
+      expect(ctrl.languageCode, 'en');
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+
+      // Switch theme preference to Dark
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -320));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+      expect(ctrl.themeMode, ThemeMode.dark);
+
+      // Toggle Privacy Settings & clear search history
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('Privacy Settings'), findsOneWidget);
+      await tester.tap(find.text('Private profile'));
+      await tester.pumpAndSettle();
+      expect(ctrl.privateProfile, isTrue);
+
+      await tester.ensureVisible(find.text('Clear search history'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear search history'));
+      await tester.pumpAndSettle();
+      expect(ctrl.recentSearches, isEmpty);
+      expect(find.text('Search history cleared'), findsOneWidget);
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+
+      // Scroll to Help & Support and open Help & FAQ modal
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('Help & Support'), findsOneWidget);
+      await tester.ensureVisible(find.text('Help & FAQ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Help & FAQ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Help & FAQ'), findsWidgets);
+      Navigator.of(tester.element(find.byType(ExpansionTile).first)).pop();
+      await tester.pumpAndSettle();
+
+      // Scroll to bottom and confirm Log Out
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -700));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Log Out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Log Out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Log out of Picora?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(ctrl.isSignedIn, isFalse);
+    });
   });
 }

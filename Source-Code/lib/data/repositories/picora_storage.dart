@@ -30,6 +30,9 @@ class PicoraStorage {
   static const _kNotifications = 'picora_notifications_v1';
   static const _kAutoSaveExif = 'picora_auto_save_exif_v1';
   static const _kWifiOnlyBackup = 'picora_wifi_only_backup_v1';
+  static const _kPrivateProfile = 'picora_private_profile_v1';
+  static const _kLocationEnabled = 'picora_location_enabled_v1';
+  static const _kAnalyticsEnabled = 'picora_analytics_enabled_v1';
   static const _kRecentSearches = 'picora_recent_searches_v1';
   static const _kNotificationsList = 'picora_notifications_list_v1';
 
@@ -167,6 +170,18 @@ class PicoraStorage {
   bool loadWifiOnlyBackup() => _prefs.getBool(_kWifiOnlyBackup) ?? true;
   Future<void> saveWifiOnlyBackup(bool value) =>
       _prefs.setBool(_kWifiOnlyBackup, value);
+
+  bool loadPrivateProfile() => _prefs.getBool(_kPrivateProfile) ?? false;
+  Future<void> savePrivateProfile(bool value) =>
+      _prefs.setBool(_kPrivateProfile, value);
+
+  bool loadLocationEnabled() => _prefs.getBool(_kLocationEnabled) ?? true;
+  Future<void> saveLocationEnabled(bool value) =>
+      _prefs.setBool(_kLocationEnabled, value);
+
+  bool loadAnalyticsEnabled() => _prefs.getBool(_kAnalyticsEnabled) ?? false;
+  Future<void> saveAnalyticsEnabled(bool value) =>
+      _prefs.setBool(_kAnalyticsEnabled, value);
 
   List<String> loadRecentSearches() =>
       _prefs.getStringList(_kRecentSearches) ?? ['Lisbon', 'Golden Hour', 'Leica'];

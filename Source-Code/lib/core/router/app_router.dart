@@ -6,6 +6,7 @@ import '../../features/discover/place_detail_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/photo_detail/photo_detail_screen.dart';
 import '../../features/search/global_search_screen.dart';
+import '../../features/settings/settings_screen.dart';
 import '../../features/studio/photo_studio_screen.dart';
 
 /// Centralized navigation helpers with smooth editorial transitions.
@@ -80,6 +81,15 @@ abstract final class AppRouter {
     return Navigator.of(context).push(
       _fadeSlideRoute(
         const NotificationsScreen(),
+        duration: const Duration(milliseconds: 280),
+      ),
+    );
+  }
+
+  static Future<void> openSettings(BuildContext context) {
+    return Navigator.of(context).push(
+      _fadeSlideRoute(
+        const SettingsScreen(),
         duration: const Duration(milliseconds: 280),
       ),
     );

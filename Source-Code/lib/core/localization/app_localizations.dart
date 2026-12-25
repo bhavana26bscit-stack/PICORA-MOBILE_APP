@@ -551,6 +551,64 @@ class AppLocalizations {
       _pick('Marked all notifications as read', 'அனைத்தும் படித்ததாகக் குறிக்கப்பட்டது', 'सभी सूचनाएं पढ़ी गई चिह्नित');
   String get viewNotifications =>
       _pick('View notifications', 'அறிவிப்புகளைக் காண்க', 'सूचनाएं देखें');
+
+  // --- Settings Page ---
+  String get settingsTitle => _pick('Settings', 'அமைப்புகள்', 'सेटिंग्स');
+  String get settingsEyebrow =>
+      _pick('PREFERENCES & PRIVACY', 'விருப்பங்கள் & தனியுரிமை', 'प्राथमिकताएं और गोपनीयता');
+  String get accountInfoSection =>
+      _pick('Account Information', 'கணக்குத் தகவல்', 'खाता जानकारी');
+  String get privacySettings =>
+      _pick('Privacy Settings', 'தனியுரிமை அமைப்புகள்', 'गोपनीयता सेटिंग्स');
+  String get privateProfile =>
+      _pick('Private profile', 'தனிப்பட்ட சுயவிவரம்', 'निजी प्रोफ़ाइल');
+  String get privateProfileSub => _pick(
+        'Keep your curated collections visible only to you',
+        'உங்கள் தொகுப்புகளை உங்களுக்கு மட்டுமே காண்பிக்கவும்',
+        'अपने संग्रह केवल अपने लिए निजी रखें',
+      );
+  String get locationAccess =>
+      _pick('Location services', 'இடச் சேவைகள்', 'स्थान सेवाएं');
+  String get locationAccessSub => _pick(
+        'Allow GPS distance & current location on the map',
+        'வரைபடத்தில் தூரம் மற்றும் தற்போதைய இடத்தை அனுமதிக்கவும்',
+        'मैप पर दूरी और वर्तमान स्थान दिखाने की अनुमति दें',
+      );
+  String get analyticsOption =>
+      _pick('Anonymous diagnostics', 'அநாமதேய பிழை அறிக்கை', 'अनाम निदान रिपोर्ट');
+  String get analyticsOptionSub => _pick(
+        'Share crash metrics to help improve stability',
+        'செயலித் தரத்தை மேம்படுத்த பிழைத் தகவல்களைப் பகிரவும்',
+        'ऐप सुधारने के लिए क्रैश डेटा साझा करें',
+      );
+  String get clearSearchHistory =>
+      _pick('Clear search history', 'தேடல் வரலாற்றை அழி', 'खोज इतिहास साफ़ करें');
+  String get searchHistoryCleared =>
+      _pick('Search history cleared', 'தேடல் வரலாறு அழிக்கப்பட்டது', 'खोज इतिहास साफ़ किया गया');
+  String get helpAndSupport =>
+      _pick('Help & Support', 'உதவி & ஆதரவு', 'सहायता और समर्थन');
+  String get helpFaq => _pick('Help & FAQ', 'உதவி & கேள்விகள்', 'सहायता और FAQ');
+  String get helpFaqSub => _pick(
+        'Quick guides for maps, saved places, and privacy',
+        'வரைபடம், சேமித்தவை மற்றும் தனியுரிமை வழிகாட்டிகள்',
+        'मैप, सहेजे गए स्थान और गोपनीयता गाइड',
+      );
+  String get contactSupport =>
+      _pick('Contact support', 'ஆதரவைத் தொடர்பு கொள்', 'सहायता से संपर्क करें');
+  String get privacyPolicy =>
+      _pick('Privacy Policy', 'தனியுரிமைக் கொள்கை', 'गोपनीयता नीति');
+  String get termsOfService =>
+      _pick('Terms of Service', 'சேவை விதிமுறைகள்', 'सेवा की शर्तें');
+  String get supportSentMsg => _pick(
+        'Support request prepared for support@picora.app',
+        'support@picora.app க்கு ஆதரவுச் செய்தி தயார்',
+        'support@picora.app के लिए सहायता संदेश तैयार',
+      );
+  String get libraryResetMsg => _pick(
+        'Restored default Picora library',
+        'இயல்புநிலை பிகோரா தொகுப்பு மீட்டமைக்கப்பட்டது',
+        'डिफ़ॉल्ट पिकोरा लाइब्रेरी पुनर्स्थापित हो गई',
+      );
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
