@@ -126,6 +126,59 @@ void main() {
       expect(afterLogout.profile.name, 'Elena Vance');
       expect(afterLogout.profile.bio, isNot('Monsoon photographer'));
     });
+
+    test('favorites persist across restarts and stay isolated per user account',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await PicoraStorage.create();
+      final ctrl = PicoraController(storage: storage);
+
+      // Sign in as demo user and verify initial favorites loaded
+      await ctrl.signIn(
+        email: LocalAuthService.demoEmail,
+        password: LocalAuthService.demoPassword,
+      );
+      final target = ctrl.activePhotos.firstWhere((p) => !p.isFavorite);
+      final savedBefore = ctrl.favoritePhotos.length;
+
+      // Save a place
+      ctrl.toggleFavorite(target.id);
+      expect(ctrl.isFavorite(target.id), isTrue);
+      expect(ctrl.favoritePhotos.length, savedBefore + 1);
+
+      // Simulate full app restart — saved place must still be there!
+      final restarted = PicoraController(storage: storage);
+      expect(restarted.isFavorite(target.id), isTrue);
+      expect(restarted.favoritePhotos.length, savedBefore + 1);
+
+      // Remove a place and restart again — removal must persist!
+      restarted.toggleFavorite(target.id);
+      expect(restarted.isFavorite(target.id), isFalse);
+      final restartedAfterRemove = PicoraController(storage: storage);
+      expect(restartedAfterRemove.isFavorite(target.id), isFalse);
+      expect(restartedAfterRemove.favoritePhotos.length, savedBefore);
+
+      // Clear all favorites and restart — empty state must persist!
+      restartedAfterRemove.clearAllFavorites();
+      expect(restartedAfterRemove.favoritePhotos, isEmpty);
+      final restartedAfterClear = PicoraController(storage: storage);
+      expect(restartedAfterClear.favoritePhotos, isEmpty);
+
+      // Sign up a brand-new user and verify per-account favorites isolation
+      final reg = await restartedAfterClear.registerAccount(
+        name: 'Priya Nair',
+        email: 'priya@picora.app',
+        password: 'PriyaPassword1',
+      );
+      await restartedAfterClear.enterSessionForAccount(reg.account!);
+      expect(restartedAfterClear.favoritePhotos, isEmpty);
+      restartedAfterClear.setFavorite('ph-kyoto-rain', true);
+
+      // Restart while logged in as Priya -> Kyoto stays saved
+      final priyaRestart = PicoraController(storage: storage);
+      expect(priyaRestart.isFavorite('ph-kyoto-rain'), isTrue);
+      expect(priyaRestart.favoritePhotos.length, 1);
+    });
   });
 
   group('PicoraController state & persistence', () {

@@ -338,6 +338,7 @@ class HomeScreen extends StatelessWidget {
                   photoIds: featured.map((p) => p.id).toList(),
                   initialIndex: index,
                 ),
+                onFavoriteTap: (photo) => ctrl.toggleFavorite(photo.id),
               ),
             ),
           ),

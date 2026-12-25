@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -14,10 +15,12 @@ class FeaturedCarousel extends StatefulWidget {
     super.key,
     required this.photos,
     required this.onPhotoTap,
+    this.onFavoriteTap,
   });
 
   final List<PhotoItem> photos;
   final void Function(int index) onPhotoTap;
+  final void Function(PhotoItem photo)? onFavoriteTap;
 
   @override
   State<FeaturedCarousel> createState() => _FeaturedCarouselState();
@@ -158,6 +161,32 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                                     ],
                                   ),
                                 ),
+                                if (widget.onFavoriteTap != null) ...[
+                                  const SizedBox(width: 8),
+                                  Material(
+                                    color: Colors.white.withValues(alpha: 0.94),
+                                    shape: const CircleBorder(),
+                                    child: InkWell(
+                                      customBorder: const CircleBorder(),
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        widget.onFavoriteTap!(photo);
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(6.5),
+                                        child: Icon(
+                                          photo.isFavorite
+                                              ? Icons.bookmark_rounded
+                                              : Icons.bookmark_border_rounded,
+                                          size: 16,
+                                          color: photo.isFavorite
+                                              ? AppColors.royalBlue
+                                              : AppColors.lightInkSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

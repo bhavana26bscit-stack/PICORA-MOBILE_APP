@@ -23,6 +23,7 @@ class PicoraController extends ChangeNotifier {
   AuthAccount? _currentAccount;
   List<PhotoItem> _photos = [];
   List<AlbumCollection> _albums = [];
+  Set<String> _favoriteIds = {};
   UserProfile _profile = const UserProfile();
   ThemeMode _themeMode = ThemeMode.system;
   bool _compactGrid = false;
@@ -43,6 +44,7 @@ class PicoraController extends ChangeNotifier {
     _photos = _storage.loadPhotos() ?? SampleGalleryData.initialPhotos();
     _albums = _storage.loadAlbums() ?? SampleGalleryData.initialAlbums();
     _currentAccount = _auth.restoreSession();
+    _hydrateFavoritesForAccount(_currentAccount);
     _profile = _currentAccount != null
         ? _loadOrBuildProfile(_currentAccount!)
         : _storage.loadProfile();
@@ -90,7 +92,9 @@ class PicoraController extends ChangeNotifier {
   }
 
   List<PhotoItem> get favoritePhotos =>
-      activePhotos.where((p) => p.isFavorite).toList();
+      activePhotos.where((p) => _favoriteIds.contains(p.id)).toList();
+
+  bool isFavorite(String photoId) => _favoriteIds.contains(photoId);
 
   List<PhotoItem> get editedPhotos =>
       activePhotos.where((p) => p.edits.isEdited).toList();
@@ -198,10 +202,63 @@ class PicoraController extends ChangeNotifier {
   }
 
   // --- Photo Mutations ---
-  void toggleFavorite(String photoId) {
+  void _hydrateFavoritesForAccount(AuthAccount? account) {
+    final stored = _storage.loadFavoriteIds(accountId: account?.id);
+    if (stored != null) {
+      _favoriteIds = stored;
+    } else if (account == null || account.email == LocalAuthService.demoEmail) {
+      final global = _storage.loadFavoriteIds();
+      _favoriteIds = global ??
+          _photos.where((p) => p.isFavorite).map((p) => p.id).toSet();
+      _storage.saveFavoriteIds(_favoriteIds, accountId: account?.id);
+    } else {
+      _favoriteIds = <String>{};
+      _storage.saveFavoriteIds(_favoriteIds, accountId: account.id);
+    }
+    _syncFavoriteFlags();
+  }
+
+  void _syncFavoriteFlags() {
+    _photos = _photos
+        .map((p) => p.copyWith(isFavorite: _favoriteIds.contains(p.id)))
+        .toList();
+  }
+
+  void _persistFavorites() {
+    _storage.saveFavoriteIds(_favoriteIds, accountId: _currentAccount?.id);
+  }
+
+  /// Toggles saved/favourite status for a place and persists immediately.
+  /// Returns the new favorite state (`true` if saved, `false` if removed).
+  bool toggleFavorite(String photoId) {
+    final idx = _photos.indexWhere((p) => p.id == photoId);
+    if (idx == -1) return false;
+    final nextState = !_favoriteIds.contains(photoId);
+    setFavorite(photoId, nextState);
+    return nextState;
+  }
+
+  /// Explicitly sets saved/favourite status for a place and persists immediately.
+  void setFavorite(String photoId, bool saved) {
     final idx = _photos.indexWhere((p) => p.id == photoId);
     if (idx == -1) return;
-    _photos[idx] = _photos[idx].copyWith(isFavorite: !_photos[idx].isFavorite);
+    if (saved) {
+      _favoriteIds.add(photoId);
+    } else {
+      _favoriteIds.remove(photoId);
+    }
+    _photos[idx] = _photos[idx].copyWith(isFavorite: saved);
+    _persistFavorites();
+    _persistPhotos();
+    notifyListeners();
+  }
+
+  /// Removes all saved/favourite places atomically and persists the empty list.
+  void clearAllFavorites() {
+    if (_favoriteIds.isEmpty) return;
+    _favoriteIds.clear();
+    _syncFavoriteFlags();
+    _persistFavorites();
     _persistPhotos();
     notifyListeners();
   }
@@ -480,6 +537,7 @@ class PicoraController extends ChangeNotifier {
     );
     if (result.isSuccess && result.account != null) {
       _currentAccount = result.account!;
+      _hydrateFavoritesForAccount(_currentAccount);
       _profile = _loadOrBuildProfile(_currentAccount!);
       _onboardingDone = true;
       await _storage.saveOnboardingDone(true);
@@ -509,6 +567,7 @@ class PicoraController extends ChangeNotifier {
   Future<void> enterSessionForAccount(AuthAccount account) async {
     await _auth.activateSession(account.id, rememberMe: true);
     _currentAccount = account;
+    _hydrateFavoritesForAccount(_currentAccount);
     _profile = _loadOrBuildProfile(account);
     _onboardingDone = true;
     await _storage.saveOnboardingDone(true);
@@ -527,6 +586,7 @@ class PicoraController extends ChangeNotifier {
     );
     if (result.isSuccess && result.account != null) {
       _currentAccount = result.account!;
+      _hydrateFavoritesForAccount(_currentAccount);
       _profile = _loadOrBuildProfile(_currentAccount!);
       _onboardingDone = true;
       await _storage.saveOnboardingDone(true);
@@ -560,6 +620,7 @@ class PicoraController extends ChangeNotifier {
   Future<void> signOut() async {
     await _auth.signOut();
     _currentAccount = null;
+    _hydrateFavoritesForAccount(null);
     _showSplash = false;
     notifyListeners();
   }
@@ -573,6 +634,8 @@ class PicoraController extends ChangeNotifier {
   void resetDemoLibrary() {
     _photos = SampleGalleryData.initialPhotos();
     _albums = SampleGalleryData.initialAlbums();
+    _favoriteIds = _photos.where((p) => p.isFavorite).map((p) => p.id).toSet();
+    _persistFavorites();
     _persistPhotos();
     _persistAlbums();
     notifyListeners();

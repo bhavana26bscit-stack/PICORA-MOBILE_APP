@@ -23,6 +23,8 @@ class PicoraStorage {
   static const _kAuthAccounts = 'picora_auth_accounts_v1';
   static const _kAuthSession = 'picora_auth_session_v1';
   static const _kProfilePrefix = 'picora_profile_account_';
+  static const _kFavoriteIds = 'picora_favorite_ids_v1';
+  static const _kFavoritesPrefix = 'picora_favorites_account_';
   static const _kLanguageCode = 'picora_language_code_v1';
   static const _kNotifications = 'picora_notifications_v1';
   static const _kAutoSaveExif = 'picora_auto_save_exif_v1';
@@ -169,4 +171,18 @@ class PicoraStorage {
 
   Future<void> saveRecentSearches(List<String> items) =>
       _prefs.setStringList(_kRecentSearches, items);
+
+  /// Loads persisted favorite/saved place IDs for the given account (or global).
+  /// Returns `null` only when favorites have never been initialized yet.
+  Set<String>? loadFavoriteIds({String? accountId}) {
+    final key = accountId != null ? '$_kFavoritesPrefix$accountId' : _kFavoriteIds;
+    if (!_prefs.containsKey(key)) return null;
+    final list = _prefs.getStringList(key) ?? const [];
+    return Set<String>.from(list);
+  }
+
+  Future<void> saveFavoriteIds(Set<String> ids, {String? accountId}) async {
+    final key = accountId != null ? '$_kFavoritesPrefix$accountId' : _kFavoriteIds;
+    await _prefs.setStringList(key, ids.toList());
+  }
 }

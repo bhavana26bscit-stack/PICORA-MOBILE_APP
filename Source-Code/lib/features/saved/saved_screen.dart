@@ -198,9 +198,7 @@ class _SavedScreenState extends State<SavedScreen> {
     );
 
     if (confirmed == true) {
-      for (final p in favorites) {
-        ctrl.toggleFavorite(p.id);
-      }
+      ctrl.clearAllFavorites();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Cleared all saved places')),
