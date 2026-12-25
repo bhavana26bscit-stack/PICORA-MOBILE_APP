@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -6,24 +7,58 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/photo_image.dart';
 import '../../core/widgets/picora_motion.dart';
 import '../../data/models/album_collection.dart';
 import '../../data/models/photo_item.dart';
 import '../../state/picora_controller.dart';
+import '../discover/place_detail_screen.dart';
 import '../home/widgets/photo_masonry_card.dart';
 
-/// Unified Saved Hub combining Favorites, Curated Collections, Edited proofs, and Trash access.
+/// Unified blue-and-white Saved Hub where users bookmark favourite places,
+/// manage save/unsave with Undo, browse elevated saved-item cards, organize
+/// collections, and enjoy a bespoke empty-state design.
 class SavedScreen extends StatefulWidget {
-  const SavedScreen({super.key});
+  const SavedScreen({
+    super.key,
+    this.onExplore,
+  });
+
+  final VoidCallback? onExplore;
 
   @override
   State<SavedScreen> createState() => _SavedScreenState();
 }
 
 class _SavedScreenState extends State<SavedScreen> {
-  int _segment = 0; // 0 = Favorites, 1 = Collections, 2 = Edited
+  int _segment = 0; // 0 = Saved Places, 1 = Albums, 2 = Edited
+  String _selectedCategory = 'All';
+
+  void _unsaveWithUndo(
+    BuildContext context,
+    PicoraController ctrl,
+    PhotoItem place,
+  ) {
+    HapticFeedback.lightImpact();
+    ctrl.toggleFavorite(place.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Removed "${place.title}" from Saved'),
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: AppColors.royalBlueLight,
+            onPressed: () {
+              final live = ctrl.photoById(place.id);
+              if (live != null && !live.isFavorite) {
+                ctrl.toggleFavorite(place.id);
+              }
+            },
+          ),
+        ),
+      );
+  }
 
   Future<void> _showCreateAlbumDialog(BuildContext context) async {
     final titleCtrl = TextEditingController();
@@ -53,7 +88,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Organize your saved frames into a custom collection.',
+                  'Group bookmarked places into a themed trip or moodboard.',
                   style: Theme.of(ctx).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -63,7 +98,7 @@ class _SavedScreenState extends State<SavedScreen> {
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     labelText: 'Collection title',
-                    hintText: 'e.g. Blue Hour Series',
+                    hintText: 'e.g. Blue Hour Escapes',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -128,18 +163,77 @@ class _SavedScreenState extends State<SavedScreen> {
     );
   }
 
+  Future<void> _confirmClearAllSaved(
+    BuildContext context,
+    PicoraController ctrl,
+    List<PhotoItem> favorites,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        ),
+        title: const Text('Clear all saved places?'),
+        content: Text(
+          'This will remove all ${favorites.length} bookmarked places from your Saved list. Your photos remain safe in your library.',
+          style: Theme.of(ctx).textTheme.bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.crimson,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      for (final p in favorites) {
+        ctrl.toggleFavorite(p.id);
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cleared all saved places')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ctrl = context.watch<PicoraController>();
-    final favorites = ctrl.favoritePhotos;
+    final allFavorites = ctrl.favoritePhotos;
     final edited = ctrl.editedPhotos;
     final albums = ctrl.albums;
+
+    final favoriteCategories = <String>{
+      'All',
+      ...allFavorites.map((p) => p.category),
+    }.toList();
+    final activeCat = favoriteCategories.contains(_selectedCategory)
+        ? _selectedCategory
+        : 'All';
+    final filteredFavorites = activeCat == 'All'
+        ? allFavorites
+        : allFavorites
+            .where((p) => p.category.toLowerCase() == activeCat.toLowerCase())
+            .toList();
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
+        // Header
         SliverToBoxAdapter(
           child: SafeArea(
             bottom: false,
@@ -163,6 +257,13 @@ class _SavedScreenState extends State<SavedScreen> {
                           Text(
                             'Saved',
                             style: AppTypography.editorialDisplay(context.inkPrimary),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            allFavorites.isEmpty
+                                ? 'Bookmark destinations you want to revisit'
+                                : '${allFavorites.length} bookmarked ${allFavorites.length == 1 ? 'place' : 'places'} ready for your next trip',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -216,7 +317,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 AppSpacing.pageGutter,
                 0,
                 AppSpacing.pageGutter,
-                AppSpacing.lg,
+                AppSpacing.md,
               ),
               child: Container(
                 padding: const EdgeInsets.all(5),
@@ -229,8 +330,8 @@ class _SavedScreenState extends State<SavedScreen> {
                 child: Row(
                   children: [
                     _SegmentButton(
-                      label: 'Favorites',
-                      count: favorites.length,
+                      label: 'Places',
+                      count: allFavorites.length,
                       selected: _segment == 0,
                       onTap: () => setState(() => _segment = 0),
                     ),
@@ -252,16 +353,121 @@ class _SavedScreenState extends State<SavedScreen> {
             ),
           ),
         ),
-        // Dynamic content
-        if (_segment == 0)
-          ..._buildPhotoGridSlivers(
-            context,
-            ctrl,
-            favorites,
-            emptyIcon: Icons.bookmark_border_rounded,
-            emptyTitle: 'No saved favorites yet',
-            emptyMessage: 'Tap the heart icon on any frame to save it here.',
-          )
+        // Segment 0 — Bookmarked Places
+        if (_segment == 0) ...[
+          if (allFavorites.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _SavedEmptyState(
+                onExplore: widget.onExplore,
+              ),
+            )
+          else ...[
+            if (favoriteCategories.length > 2)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: SizedBox(
+                    height: 38,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.pageGutter,
+                      ),
+                      itemCount: favoriteCategories.length,
+                      separatorBuilder: (ctx, i) =>
+                          const SizedBox(width: AppSpacing.xs),
+                      itemBuilder: (context, idx) {
+                        final cat = favoriteCategories[idx];
+                        final selected = activeCat == cat;
+                        return ChoiceChip(
+                          label: Text(cat),
+                          selected: selected,
+                          showCheckmark: false,
+                          selectedColor: context.accentColor,
+                          backgroundColor: context.surfaceColor,
+                          labelStyle: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: selected ? Colors.white : context.inkSecondary,
+                          ),
+                          side: BorderSide(
+                            color: selected
+                                ? context.accentColor
+                                : context.hairlineColor,
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = cat),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.pageGutter,
+                  AppSpacing.xxs,
+                  AppSpacing.pageGutter,
+                  AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        activeCat == 'All'
+                            ? 'Bookmarked Places'
+                            : 'Saved · $activeCat',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _confirmClearAllSaved(
+                        context,
+                        ctrl,
+                        allFavorites,
+                      ),
+                      child: const Text('Clear all'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pageGutter,
+                0,
+                AppSpacing.pageGutter,
+                AppSpacing.bottomNavInset,
+              ),
+              sliver: SliverList.separated(
+                itemCount: filteredFavorites.length,
+                separatorBuilder: (ctx, i) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  final place = filteredFavorites[index];
+                  final meta = PlaceMetadata.forPhoto(place);
+                  return FadeSlideIn(
+                    key: ValueKey('saved-card-${place.id}'),
+                    delay: Duration(milliseconds: index.clamp(0, 4) * 40),
+                    offsetY: 12,
+                    child: _SavedPlaceCard(
+                      photo: place,
+                      meta: meta,
+                      onTap: () => AppRouter.openPlaceDetail(context, place.id),
+                      onUnsave: () => _unsaveWithUndo(context, ctrl, place),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ]
+        // Segment 1 — Curated Albums
         else if (_segment == 1)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -300,72 +506,405 @@ class _SavedScreenState extends State<SavedScreen> {
               ),
             ),
           )
+        // Segment 2 — Edited Proofs
+        else if (edited.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _SavedEmptyState(
+              icon: Icons.auto_fix_high_rounded,
+              title: 'No edited frames yet',
+              message:
+                  'Open any photograph and tap Edit Studio to apply custom film color grades.',
+              actionLabel: 'Browse Places',
+              onExplore: widget.onExplore,
+            ),
+          )
         else
-          ..._buildPhotoGridSlivers(
-            context,
-            ctrl,
-            edited,
-            emptyIcon: Icons.auto_fix_high_rounded,
-            emptyTitle: 'No edited frames yet',
-            emptyMessage: 'Open any photo and tap Studio to create a film grade.',
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageGutter,
+              0,
+              AppSpacing.pageGutter,
+              AppSpacing.bottomNavInset,
+            ),
+            sliver: SliverMasonryGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: 14,
+              childCount: edited.length,
+              itemBuilder: (context, index) {
+                final photo = edited[index];
+                return FadeSlideIn(
+                  delay: Duration(milliseconds: index.clamp(0, 5) * 40),
+                  offsetY: 14,
+                  child: PhotoMasonryCard(
+                    photo: photo,
+                    heroTagPrefix: 'saved',
+                    onTap: () => AppRouter.openPhotoDetail(
+                      context,
+                      photoIds: edited.map((p) => p.id).toList(),
+                      initialIndex: index,
+                    ),
+                    onFavoriteTap: () => _unsaveWithUndo(context, ctrl, photo),
+                  ),
+                );
+              },
+            ),
           ),
       ],
     );
   }
+}
 
-  List<Widget> _buildPhotoGridSlivers(
-    BuildContext context,
-    PicoraController ctrl,
-    List<PhotoItem> photos, {
-    required IconData emptyIcon,
-    required String emptyTitle,
-    required String emptyMessage,
-  }) {
-    if (photos.isEmpty) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: EmptyState(
-            icon: emptyIcon,
-            title: emptyTitle,
-            message: emptyMessage,
+/// Elevated landscape saved-place card with photo preview, rating, light window,
+/// instant bookmark unsave control, and direct link to Place Details.
+class _SavedPlaceCard extends StatelessWidget {
+  const _SavedPlaceCard({
+    required this.photo,
+    required this.meta,
+    required this.onTap,
+    required this.onUnsave,
+  });
+
+  final PhotoItem photo;
+  final PlaceMetadata meta;
+  final VoidCallback onTap;
+  final VoidCallback onUnsave;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressableScale(
+      scaleFactor: 0.985,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: context.surfaceColor,
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          border: Border.all(color: context.hairlineColor),
+          boxShadow: AppSpacing.cardShadow(context),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Left real photo preview
+              SizedBox(
+                width: 122,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    PhotoImage(photo: photo),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.94),
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.pillRadius),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 12,
+                              color: AppColors.amber,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${meta.rating}',
+                              style: const TextStyle(
+                                color: AppColors.lightInk,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Right destination metadata
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: context.accentSoftColor,
+                                    borderRadius: BorderRadius.circular(
+                                      AppSpacing.pillRadius,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    photo.category.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.6,
+                                      color: context.accentColor,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  photo.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Material(
+                            color: context.accentSoftColor,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: onUnsave,
+                              child: Tooltip(
+                                message: 'Remove bookmark',
+                                child: Padding(
+                                  padding: const EdgeInsets.all(7),
+                                  child: Icon(
+                                    Icons.bookmark_rounded,
+                                    size: 18,
+                                    color: context.accentColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 13.5,
+                            color: context.inkMuted,
+                          ),
+                          const SizedBox(width: 3),
+                          Expanded(
+                            child: Text(
+                              photo.location,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        photo.caption,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: context.inkSecondary,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.wb_twilight_rounded,
+                            size: 13,
+                            color: context.accentColor,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '${meta.lightWindow} · ${meta.bestTime}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: context.inkSecondary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'View',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: context.accentColor,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 16,
+                            color: context.accentColor,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ];
-    }
-    return [
-      SliverPadding(
+      ),
+    );
+  }
+}
+
+/// Bespoke blue-and-white illustrated empty state for Saved Places.
+class _SavedEmptyState extends StatelessWidget {
+  const _SavedEmptyState({
+    this.icon = Icons.bookmark_border_rounded,
+    this.title = 'No saved places yet',
+    this.message =
+        'Tap the heart or bookmark icon on any destination in Home, Explore, or Map to keep it ready for your next journey.',
+    this.actionLabel = 'Explore Destinations',
+    this.onExplore,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback? onExplore;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageGutter,
-          0,
-          AppSpacing.pageGutter,
+          AppSpacing.xl,
+          AppSpacing.lg,
+          AppSpacing.xl,
           AppSpacing.bottomNavInset,
         ),
-        sliver: SliverMasonryGrid.count(
-          crossAxisCount: 2,
-          mainAxisSpacing: AppSpacing.md,
-          crossAxisSpacing: 14,
-          childCount: photos.length,
-          itemBuilder: (context, index) {
-            final photo = photos[index];
-            return FadeSlideIn(
-              delay: Duration(milliseconds: index.clamp(0, 5) * 40),
-              offsetY: 14,
-              child: PhotoMasonryCard(
-                photo: photo,
-                heroTagPrefix: 'saved',
-                onTap: () => AppRouter.openPhotoDetail(
-                  context,
-                  photoIds: photos.map((p) => p.id).toList(),
-                  initialIndex: index,
+        child: FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.xxl,
+            ),
+            decoration: BoxDecoration(
+              color: context.surfaceColor,
+              borderRadius: BorderRadius.circular(AppSpacing.featureRadius),
+              border: Border.all(color: context.hairlineColor),
+              boxShadow: AppSpacing.cardShadow(context),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Layered blue halo icon illustration
+                SizedBox(
+                  width: 96,
+                  height: 96,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: context.accentSoftColor.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppColors.brandGradient,
+                          boxShadow: AppSpacing.accentGlow(alpha: 0.28),
+                        ),
+                        child: Icon(icon, size: 32, color: Colors.white),
+                      ),
+                      Positioned(
+                        top: 8,
+                        right: 10,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: context.surfaceColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: context.hairlineColor),
+                          ),
+                          child: Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 13,
+                            color: context.accentColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                onFavoriteTap: () => ctrl.toggleFavorite(photo.id),
-              ),
-            );
-          },
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.editorialHeadline(context.inkPrimary),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                if (onExplore != null) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppColors.brandGradient,
+                      borderRadius: BorderRadius.circular(AppSpacing.pillRadius),
+                      boxShadow: AppSpacing.accentGlow(alpha: 0.28),
+                    ),
+                    child: FilledButton.icon(
+                      onPressed: onExplore,
+                      iconAlignment: IconAlignment.end,
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                      ),
+                      label: Text(actionLabel),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
-    ];
+    );
   }
 }
 

@@ -151,7 +151,7 @@ class _PicoraShellState extends State<_PicoraShell> {
           ),
           const DiscoverScreen(),
           const MapScreen(),
-          const SavedScreen(),
+          SavedScreen(onExplore: () => setState(() => _tabIndex = 1)),
           const ProfileScreen(),
         ],
       ),

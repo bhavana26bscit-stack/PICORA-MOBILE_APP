@@ -520,5 +520,56 @@ void main() {
       expect(find.text('Photography Tip & Gear'), findsOneWidget);
       expect(find.text('Blue Hour'), findsOneWidget);
     });
+
+    testWidgets('saved page supports unsave with undo, clear all, and empty state',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.text('Saved'),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bookmarked Places'), findsOneWidget);
+      final initialCount = ctrl.favoritePhotos.length;
+      expect(initialCount, greaterThan(0));
+
+      // Unsave first place via bookmark icon and restore with Undo
+      await tester.tap(find.byTooltip('Remove bookmark').first);
+      await tester.pumpAndSettle();
+      expect(ctrl.favoritePhotos.length, initialCount - 1);
+      expect(find.text('Undo'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(ctrl.favoritePhotos.length, initialCount);
+
+      // Clear all saved places to reveal bespoke empty-state design
+      await tester.tap(find.text('Clear all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear all saved places?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Clear All'));
+      await tester.pumpAndSettle();
+
+      expect(ctrl.favoritePhotos, isEmpty);
+      expect(find.text('No saved places yet'), findsOneWidget);
+      expect(find.text('Explore Destinations'), findsOneWidget);
+
+      // Tapping Explore Destinations CTA navigates directly to Explore
+      await tester.tap(find.text('Explore Destinations'));
+      await tester.pumpAndSettle();
+      expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
+    });
   });
 }
