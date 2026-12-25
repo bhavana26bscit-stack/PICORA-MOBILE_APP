@@ -121,28 +121,28 @@ void main() {
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.byIcon(Icons.explore_outlined),
+        matching: find.text('Explore'),
       ));
       await tester.pumpAndSettle();
       expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.byIcon(Icons.map_outlined),
+        matching: find.text('Map'),
       ));
       await tester.pumpAndSettle();
       expect(find.text('PHOTO ATLAS'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.byIcon(Icons.bookmark_border_rounded),
+        matching: find.text('Saved'),
       ));
       await tester.pumpAndSettle();
       expect(find.text('YOUR LIBRARY'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.byIcon(Icons.person_outline_rounded),
+        matching: find.text('Profile'),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsOneWidget);
