@@ -378,6 +378,20 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const Divider(height: 1),
                         ListTile(
+                          leading: const Icon(Icons.auto_awesome_outlined),
+                          title: const Text('Replay splash screen'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: ctrl.replaySplash,
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.logout_rounded),
+                          title: const Text('Sign out'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: ctrl.signOut,
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
                           leading: const Icon(Icons.restore_rounded),
                           title: const Text('Reset sample library'),
                           trailing: const Icon(Icons.chevron_right_rounded),

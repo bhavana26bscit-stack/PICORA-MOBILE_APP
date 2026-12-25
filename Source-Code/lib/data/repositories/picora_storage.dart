@@ -18,6 +18,7 @@ class PicoraStorage {
   static const _kThemeMode = 'picora_theme_mode_v1';
   static const _kCompactGrid = 'picora_compact_grid_v1';
   static const _kOnboardingDone = 'picora_onboarding_done_v1';
+  static const _kSignedIn = 'picora_signed_in_v1';
   static const _kRecentSearches = 'picora_recent_searches_v1';
 
   static Future<PicoraStorage> create() async {
@@ -84,6 +85,9 @@ class PicoraStorage {
   bool loadOnboardingDone() => _prefs.getBool(_kOnboardingDone) ?? false;
   Future<void> saveOnboardingDone(bool value) =>
       _prefs.setBool(_kOnboardingDone, value);
+
+  bool loadSignedIn() => _prefs.getBool(_kSignedIn) ?? false;
+  Future<void> saveSignedIn(bool value) => _prefs.setBool(_kSignedIn, value);
 
   List<String> loadRecentSearches() =>
       _prefs.getStringList(_kRecentSearches) ?? ['Lisbon', 'Golden Hour', 'Leica'];

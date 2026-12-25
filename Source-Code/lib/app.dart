@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/picora_bottom_nav.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/splash_screen.dart';
 import 'features/discover/discover_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/map/map_screen.dart';
@@ -23,6 +25,27 @@ class PicoraApp extends StatelessWidget {
       value: controller,
       child: Consumer<PicoraController>(
         builder: (context, ctrl, child) {
+          final Widget screen;
+          if (ctrl.showSplash) {
+            screen = SplashScreen(
+              key: const ValueKey('splash'),
+              onComplete: ctrl.completeSplash,
+            );
+          } else if (!ctrl.isSignedIn) {
+            screen = LoginScreen(
+              key: const ValueKey('login'),
+              onAuthenticated: ({required name, required email}) =>
+                  ctrl.signIn(name: name, email: email),
+            );
+          } else if (!ctrl.onboardingDone) {
+            screen = OnboardingScreen(
+              key: const ValueKey('onboarding'),
+              onFinished: ctrl.completeOnboarding,
+            );
+          } else {
+            screen = const _PicoraShell(key: ValueKey('shell'));
+          }
+
           return MaterialApp(
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
@@ -30,13 +53,22 @@ class PicoraApp extends StatelessWidget {
             darkTheme: AppTheme.dark(),
             themeMode: ctrl.themeMode,
             home: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 350),
-              child: ctrl.onboardingDone
-                  ? const _PicoraShell(key: ValueKey('shell'))
-                  : OnboardingScreen(
-                      key: const ValueKey('onboarding'),
-                      onFinished: ctrl.completeOnboarding,
-                    ),
+              duration: const Duration(milliseconds: 560),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final scale = Tween<double>(begin: 0.985, end: 1.0).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                );
+                return FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(scale: scale, child: child),
+                );
+              },
+              child: screen,
             ),
           );
         },

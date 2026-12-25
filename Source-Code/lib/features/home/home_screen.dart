@@ -9,6 +9,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/picora_logo.dart';
 import '../../core/widgets/picora_motion.dart';
 import '../../state/picora_controller.dart';
 import '../create/import_photo_sheet.dart';
@@ -47,28 +48,10 @@ class HomeScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.brandGradient,
-                      borderRadius: BorderRadius.circular(11),
-                      boxShadow: AppSpacing.accentGlow(alpha: 0.25),
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2.2),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const PicoraLogo(size: 36),
                   const SizedBox(width: 10),
                   Text(
-                    'Picora',
+                    'picora',
                     style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.w800,

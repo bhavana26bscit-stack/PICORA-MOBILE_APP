@@ -23,6 +23,8 @@ class PicoraController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _compactGrid = false;
   bool _onboardingDone = false;
+  bool _signedIn = false;
+  bool _showSplash = true;
   List<String> _recentSearches = [];
 
   String _activeCategory = 'All';
@@ -38,6 +40,7 @@ class PicoraController extends ChangeNotifier {
     _themeMode = ThemeMode.values[modeIdx.clamp(0, ThemeMode.values.length - 1)];
     _compactGrid = _storage.loadCompactGrid();
     _onboardingDone = _storage.loadOnboardingDone();
+    _signedIn = _storage.loadSignedIn();
     _recentSearches = _storage.loadRecentSearches();
   }
 
@@ -46,6 +49,8 @@ class PicoraController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get compactGrid => _compactGrid;
   bool get onboardingDone => _onboardingDone;
+  bool get isSignedIn => _signedIn;
+  bool get showSplash => _showSplash;
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
   String get activeCategory => _activeCategory;
   String get searchQuery => _searchQuery;
@@ -372,6 +377,41 @@ class PicoraController extends ChangeNotifier {
   void completeOnboarding() {
     _onboardingDone = true;
     _storage.saveOnboardingDone(true);
+    notifyListeners();
+  }
+
+  void completeSplash() {
+    if (!_showSplash) return;
+    _showSplash = false;
+    notifyListeners();
+  }
+
+  void replaySplash() {
+    _showSplash = true;
+    notifyListeners();
+  }
+
+  void signIn({required String name, required String email}) {
+    final cleanName = name.trim();
+    if (cleanName.isNotEmpty) {
+      final handleSlug = cleanName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '.');
+      _profile = _profile.copyWith(
+        name: cleanName,
+        handle: '@$handleSlug',
+      );
+      _storage.saveProfile(_profile);
+    }
+    _signedIn = true;
+    _onboardingDone = true;
+    _storage.saveSignedIn(true);
+    _storage.saveOnboardingDone(true);
+    notifyListeners();
+  }
+
+  void signOut() {
+    _signedIn = false;
+    _showSplash = false;
+    _storage.saveSignedIn(false);
     notifyListeners();
   }
 

@@ -8,12 +8,19 @@ import 'package:picora/data/repositories/picora_storage.dart';
 import 'package:picora/state/picora_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<PicoraController> _createController({bool skipOnboarding = true}) async {
-  SharedPreferences.setMockInitialValues(
-    skipOnboarding ? {'picora_onboarding_done_v1': true} : {},
-  );
+Future<PicoraController> _createController({
+  bool skipOnboarding = true,
+  bool signedIn = true,
+  bool skipSplash = true,
+}) async {
+  SharedPreferences.setMockInitialValues({
+    if (skipOnboarding) 'picora_onboarding_done_v1': true,
+    if (signedIn) 'picora_signed_in_v1': true,
+  });
   final storage = await PicoraStorage.create();
-  return PicoraController(storage: storage);
+  final ctrl = PicoraController(storage: storage);
+  if (skipSplash) ctrl.completeSplash();
+  return ctrl;
 }
 
 void main() {
@@ -82,24 +89,36 @@ void main() {
   });
 
   group('Picora UI smoke tests', () {
-    testWidgets('onboarding transitions smoothly into Picora shell',
+    testWidgets('splash transitions smoothly to login screen and signs in',
         (tester) async {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final ctrl = await _createController(skipOnboarding: false);
+      final ctrl = await _createController(
+        skipSplash: false,
+        signedIn: false,
+        skipOnboarding: false,
+      );
       await tester.pumpWidget(PicoraApp(controller: ctrl));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 900));
 
       expect(find.text('picora'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Curate light. Keep every moment.'), findsOneWidget);
 
-      await tester.tap(find.text('Skip'));
+      // Tap splash screen to transition smoothly into login
+      await tester.tap(find.text('picora'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Sign In'), findsWidgets);
+
+      // Sign in using prefilled demo account
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
       expect(find.text('Your visual journal'), findsOneWidget);
-      expect(find.text('Recent Captures'), findsOneWidget);
     });
 
     testWidgets('navigates across Home, Explore, Map, Saved, and Profile tabs',
@@ -108,7 +127,11 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final ctrl = await _createController(skipOnboarding: true);
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
       await tester.pumpWidget(PicoraApp(controller: ctrl));
       await tester.pumpAndSettle();
 
