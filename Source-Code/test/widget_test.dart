@@ -321,5 +321,70 @@ void main() {
       expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Elena Vance'), findsOneWidget);
     });
+
+    testWidgets('profile supports Edit Profile, Language selection, and Logout',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final ctrl = await _createController(
+        skipSplash: true,
+        signedIn: true,
+        skipOnboarding: true,
+      );
+      await tester.pumpWidget(PicoraApp(controller: ctrl));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(
+        of: find.byType(PicoraBottomNav),
+        matching: find.text('Profile'),
+      ));
+      await tester.pumpAndSettle();
+
+      // Open Edit Profile sheet and save updated name & bio
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Edit Profile'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full name'),
+        'Sofia Reyes',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Username'),
+        'sofia.frames',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save Changes'));
+      await tester.pumpAndSettle();
+      expect(ctrl.profile.name, 'Sofia Reyes');
+      expect(ctrl.profile.handle, '@sofia.frames');
+      expect(find.text('Sofia Reyes'), findsOneWidget);
+
+      // Select Language from searchable bottom sheet
+      await tester.ensureVisible(find.text('Language'));
+      await tester.tap(find.text('Language'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Language'), findsOneWidget);
+      await tester.tap(find.text('Español'));
+      await tester.pumpAndSettle();
+      expect(ctrl.languageCode, 'es');
+      expect(find.text('ES'), findsOneWidget);
+
+      // Toggle notification setting
+      await tester.ensureVisible(find.text('Notifications'));
+      await tester.tap(find.text('Notifications'));
+      await tester.pumpAndSettle();
+      expect(ctrl.notificationsEnabled, isFalse);
+
+      // Logout opens confirmation dialog and returns to Login screen
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Log Out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Log out of Picora?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+    });
   });
 }

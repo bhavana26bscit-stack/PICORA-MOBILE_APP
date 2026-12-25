@@ -8,6 +8,7 @@ class UserProfile {
     this.location = 'Lisbon, Portugal',
     this.primaryCamera = 'Leica M6 · 35mm f/2 Summicron',
     this.avatarAsset = '',
+    this.avatarBase64,
   });
 
   final String name;
@@ -16,6 +17,7 @@ class UserProfile {
   final String location;
   final String primaryCamera;
   final String avatarAsset;
+  final String? avatarBase64;
 
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
@@ -31,6 +33,8 @@ class UserProfile {
     String? location,
     String? primaryCamera,
     String? avatarAsset,
+    String? avatarBase64,
+    bool clearAvatar = false,
   }) =>
       UserProfile(
         name: name ?? this.name,
@@ -39,6 +43,7 @@ class UserProfile {
         location: location ?? this.location,
         primaryCamera: primaryCamera ?? this.primaryCamera,
         avatarAsset: avatarAsset ?? this.avatarAsset,
+        avatarBase64: clearAvatar ? null : (avatarBase64 ?? this.avatarBase64),
       );
 
   Map<String, dynamic> toJson() => {
@@ -48,6 +53,7 @@ class UserProfile {
         'location': location,
         'primaryCamera': primaryCamera,
         'avatarAsset': avatarAsset,
+        'avatarBase64': avatarBase64,
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
@@ -57,5 +63,6 @@ class UserProfile {
         location: json['location'] as String? ?? '',
         primaryCamera: json['primaryCamera'] as String? ?? '',
         avatarAsset: json['avatarAsset'] as String? ?? '',
+        avatarBase64: json['avatarBase64'] as String?,
       );
 }

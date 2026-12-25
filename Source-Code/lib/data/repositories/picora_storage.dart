@@ -19,6 +19,10 @@ class PicoraStorage {
   static const _kCompactGrid = 'picora_compact_grid_v1';
   static const _kOnboardingDone = 'picora_onboarding_done_v1';
   static const _kSignedIn = 'picora_signed_in_v1';
+  static const _kLanguageCode = 'picora_language_code_v1';
+  static const _kNotifications = 'picora_notifications_v1';
+  static const _kAutoSaveExif = 'picora_auto_save_exif_v1';
+  static const _kWifiOnlyBackup = 'picora_wifi_only_backup_v1';
   static const _kRecentSearches = 'picora_recent_searches_v1';
 
   static Future<PicoraStorage> create() async {
@@ -88,6 +92,22 @@ class PicoraStorage {
 
   bool loadSignedIn() => _prefs.getBool(_kSignedIn) ?? false;
   Future<void> saveSignedIn(bool value) => _prefs.setBool(_kSignedIn, value);
+
+  String loadLanguageCode() => _prefs.getString(_kLanguageCode) ?? 'en';
+  Future<void> saveLanguageCode(String code) =>
+      _prefs.setString(_kLanguageCode, code);
+
+  bool loadNotificationsEnabled() => _prefs.getBool(_kNotifications) ?? true;
+  Future<void> saveNotificationsEnabled(bool value) =>
+      _prefs.setBool(_kNotifications, value);
+
+  bool loadAutoSaveExif() => _prefs.getBool(_kAutoSaveExif) ?? true;
+  Future<void> saveAutoSaveExif(bool value) =>
+      _prefs.setBool(_kAutoSaveExif, value);
+
+  bool loadWifiOnlyBackup() => _prefs.getBool(_kWifiOnlyBackup) ?? true;
+  Future<void> saveWifiOnlyBackup(bool value) =>
+      _prefs.setBool(_kWifiOnlyBackup, value);
 
   List<String> loadRecentSearches() =>
       _prefs.getStringList(_kRecentSearches) ?? ['Lisbon', 'Golden Hour', 'Leica'];

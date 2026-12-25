@@ -25,6 +25,10 @@ class PicoraController extends ChangeNotifier {
   bool _onboardingDone = false;
   bool _signedIn = false;
   bool _showSplash = true;
+  String _languageCode = 'en';
+  bool _notificationsEnabled = true;
+  bool _autoSaveExif = true;
+  bool _wifiOnlyBackup = true;
   List<String> _recentSearches = [];
 
   String _activeCategory = 'All';
@@ -41,6 +45,10 @@ class PicoraController extends ChangeNotifier {
     _compactGrid = _storage.loadCompactGrid();
     _onboardingDone = _storage.loadOnboardingDone();
     _signedIn = _storage.loadSignedIn();
+    _languageCode = _storage.loadLanguageCode();
+    _notificationsEnabled = _storage.loadNotificationsEnabled();
+    _autoSaveExif = _storage.loadAutoSaveExif();
+    _wifiOnlyBackup = _storage.loadWifiOnlyBackup();
     _recentSearches = _storage.loadRecentSearches();
   }
 
@@ -51,6 +59,10 @@ class PicoraController extends ChangeNotifier {
   bool get onboardingDone => _onboardingDone;
   bool get isSignedIn => _signedIn;
   bool get showSplash => _showSplash;
+  String get languageCode => _languageCode;
+  bool get notificationsEnabled => _notificationsEnabled;
+  bool get autoSaveExif => _autoSaveExif;
+  bool get wifiOnlyBackup => _wifiOnlyBackup;
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
   String get activeCategory => _activeCategory;
   String get searchQuery => _searchQuery;
@@ -371,6 +383,34 @@ class PicoraController extends ChangeNotifier {
     if (_compactGrid == compact) return;
     _compactGrid = compact;
     _storage.saveCompactGrid(compact);
+    notifyListeners();
+  }
+
+  void setLanguageCode(String code) {
+    if (_languageCode == code) return;
+    _languageCode = code;
+    _storage.saveLanguageCode(code);
+    notifyListeners();
+  }
+
+  void setNotificationsEnabled(bool enabled) {
+    if (_notificationsEnabled == enabled) return;
+    _notificationsEnabled = enabled;
+    _storage.saveNotificationsEnabled(enabled);
+    notifyListeners();
+  }
+
+  void setAutoSaveExif(bool enabled) {
+    if (_autoSaveExif == enabled) return;
+    _autoSaveExif = enabled;
+    _storage.saveAutoSaveExif(enabled);
+    notifyListeners();
+  }
+
+  void setWifiOnlyBackup(bool enabled) {
+    if (_wifiOnlyBackup == enabled) return;
+    _wifiOnlyBackup = enabled;
+    _storage.saveWifiOnlyBackup(enabled);
     notifyListeners();
   }
 
