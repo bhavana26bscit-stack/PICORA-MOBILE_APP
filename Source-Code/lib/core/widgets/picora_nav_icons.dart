@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Identifies each of the five primary navigation icons in Picora.
-enum PicoraNavIconType { home, explore, map, saved, profile }
+/// Identifies each of the five primary navigation icons in PICORA – Culture & Heritage.
+enum PicoraNavIconType { home, explore, gallery, saved, profile }
 
 /// Bespoke, optically balanced 24x24 geometric vector icon with smooth
 /// inactive (clean 1.85px outline) to active (duotone sapphire fill) transitions.
@@ -84,8 +84,8 @@ class _PicoraNavIconPainter extends CustomPainter {
         _paintHome(canvas);
       case PicoraNavIconType.explore:
         _paintExplore(canvas);
-      case PicoraNavIconType.map:
-        _paintMap(canvas);
+      case PicoraNavIconType.gallery:
+        _paintGallery(canvas);
       case PicoraNavIconType.saved:
         _paintSaved(canvas);
       case PicoraNavIconType.profile:
@@ -228,73 +228,87 @@ class _PicoraNavIconPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// Three-panel folded atlas map with duotone center fold and location dot.
-  void _paintMap(Canvas canvas) {
-    final leftPanel = Path()
-      ..moveTo(3.4, 6.2)
-      ..lineTo(9.1, 4.2)
-      ..lineTo(9.1, 17.8)
-      ..lineTo(3.4, 19.8)
-      ..close();
-
-    final midPanel = Path()
-      ..moveTo(9.1, 4.2)
-      ..lineTo(14.9, 6.2)
-      ..lineTo(14.9, 19.8)
-      ..lineTo(9.1, 17.8)
-      ..close();
-
-    final rightPanel = Path()
-      ..moveTo(14.9, 6.2)
-      ..lineTo(20.6, 4.2)
-      ..lineTo(20.6, 17.8)
-      ..lineTo(14.9, 19.8)
-      ..close();
+  /// Layered museum art-frame icon for the Cultural Photography Gallery.
+  void _paintGallery(Canvas canvas) {
+    final backCard = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(5.4, 3.2, 15.2, 13.4),
+      const Radius.circular(3.0),
+    );
+    final frontFrame = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(3.4, 6.4, 15.2, 14.0),
+      const Radius.circular(3.2),
+    );
 
     if (progress > 0.01) {
-      canvas.drawPath(
-        leftPanel,
+      canvas.drawRRect(
+        backCard,
         Paint()
-          ..color = activeColor.withValues(alpha: progress * 0.92)
+          ..color = activeColor.withValues(alpha: progress * 0.42)
           ..style = PaintingStyle.fill,
       );
-      canvas.drawPath(
-        midPanel,
+      canvas.drawRRect(
+        frontFrame,
         Paint()
-          ..color = activeColor.withValues(alpha: progress * 0.56)
+          ..color = activeColor.withValues(alpha: progress * 0.96)
           ..style = PaintingStyle.fill,
       );
-      canvas.drawPath(
-        rightPanel,
-        Paint()
-          ..color = activeColor.withValues(alpha: progress * 0.92)
-          ..style = PaintingStyle.fill,
-      );
+      // Museum landscape horizon + sun cutout
       canvas.drawCircle(
-        const Offset(12, 11.4),
-        1.65,
+        const Offset(8.2, 11.2),
+        1.55,
+        Paint()
+          ..color = _cutoutColor.withValues(alpha: progress)
+          ..style = PaintingStyle.fill,
+      );
+      final ridge = Path()
+        ..moveTo(5.6, 17.8)
+        ..lineTo(9.8, 13.4)
+        ..lineTo(12.2, 15.8)
+        ..lineTo(14.3, 13.9)
+        ..lineTo(16.6, 17.8)
+        ..close();
+      canvas.drawPath(
+        ridge,
         Paint()
           ..color = _cutoutColor.withValues(alpha: progress)
           ..style = PaintingStyle.fill,
       );
     }
 
-    final stroke = Paint()
-      ..color = progress > 0.5
-          ? _cutoutColor.withValues(alpha: 0.72 * progress)
-          : _strokeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = progress > 0.5 ? 1.25 : 1.8
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    if (progress <= 0.5) {
-      canvas.drawPath(leftPanel, stroke);
-      canvas.drawPath(midPanel, stroke);
-      canvas.drawPath(rightPanel, stroke);
-    } else {
-      canvas.drawLine(const Offset(9.1, 4.5), const Offset(9.1, 17.6), stroke);
-      canvas.drawLine(const Offset(14.9, 6.4), const Offset(14.9, 19.5), stroke);
+    if (progress < 0.99) {
+      final stroke = Paint()
+        ..color = _strokeColor.withValues(alpha: 1.0 - progress * 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawRRect(
+        frontFrame,
+        stroke,
+      );
+      // Subtle peeking back frame outline
+      canvas.drawPath(
+        Path()
+          ..moveTo(7.4, 6.4)
+          ..lineTo(7.4, 4.8)
+          ..quadraticBezierTo(7.4, 3.4, 8.8, 3.4)
+          ..lineTo(19.0, 3.4)
+          ..quadraticBezierTo(20.6, 3.4, 20.6, 5.0)
+          ..lineTo(20.6, 14.8)
+          ..quadraticBezierTo(20.6, 16.4, 19.0, 16.4)
+          ..lineTo(18.6, 16.4),
+        stroke,
+      );
+      canvas.drawCircle(const Offset(8.2, 11.2), 1.35, stroke);
+      canvas.drawPath(
+        Path()
+          ..moveTo(5.4, 18.0)
+          ..lineTo(9.8, 13.4)
+          ..lineTo(12.4, 15.9)
+          ..lineTo(14.4, 14.0)
+          ..lineTo(16.8, 18.0),
+        stroke,
+      );
     }
   }
 

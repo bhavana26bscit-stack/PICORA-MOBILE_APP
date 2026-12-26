@@ -119,7 +119,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Check all 5 tabs
-        for (final label in ['Home', 'Explore', 'Map', 'Saved', 'Profile']) {
+        for (final label in ['Home', 'Explore', 'Gallery', 'Saved', 'Profile']) {
           await tester.tap(find.descendant(
             of: find.byType(PicoraBottomNav),
             matching: find.text(label),

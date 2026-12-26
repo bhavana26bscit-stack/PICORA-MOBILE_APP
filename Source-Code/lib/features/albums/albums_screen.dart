@@ -53,7 +53,7 @@ class AlbumsScreen extends StatelessWidget {
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
                     labelText: 'Collection title',
-                    hintText: 'e.g. Summer in Lisbon',
+                    hintText: 'e.g. Chola Bronze & Stone',
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),

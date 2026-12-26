@@ -9,8 +9,8 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/signup_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/discover/discover_screen.dart';
+import 'features/gallery/culture_gallery_screen.dart';
 import 'features/home/home_screen.dart';
-import 'features/map/map_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/saved/saved_screen.dart';
@@ -192,7 +192,7 @@ class _PicoraShellState extends State<_PicoraShell>
                 onOpenMap: () => _selectTab(2),
               ),
               const DiscoverScreen(),
-              const MapScreen(),
+              const CultureGalleryScreen(),
               SavedScreen(onExplore: () => _selectTab(1)),
               ProfileScreen(onOpenSaved: () => _selectTab(3)),
             ],

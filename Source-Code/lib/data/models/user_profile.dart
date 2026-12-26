@@ -4,10 +4,10 @@ class UserProfile {
     this.name = 'Elena Vance',
     this.handle = '@elenavance.film',
     this.bio =
-        'Visual diarist chasing quiet architecture, coastal dusk, and honest 35mm light.',
-    this.location = 'Lisbon, Portugal',
-    this.phone = '+351 912 345 678',
-    this.primaryCamera = 'Leica M6 · 35mm f/2 Summicron',
+        'Culture & heritage learner exploring classical dance, temple architecture, handloom craft, and living traditions.',
+    this.location = 'Chennai, Tamil Nadu',
+    this.phone = '+91 98400 12345',
+    this.primaryCamera = 'Heritage Research & Field Archive',
     this.avatarAsset = '',
     this.avatarBase64,
   });

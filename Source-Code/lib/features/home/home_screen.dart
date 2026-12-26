@@ -32,12 +32,14 @@ class HomeScreen extends StatelessWidget {
 
   static const Map<String, IconData> _categoryIcons = {
     'All': Icons.apps_rounded,
-    'Architecture': Icons.account_balance_outlined,
-    'Coast': Icons.waves_rounded,
-    'Street': Icons.directions_walk_rounded,
-    'Still Life': Icons.local_florist_outlined,
-    'Landscape': Icons.terrain_outlined,
-    'Interiors': Icons.chair_outlined,
+    'Dance': Icons.accessibility_new_rounded,
+    'Music': Icons.music_note_rounded,
+    'Festivals': Icons.celebration_outlined,
+    'Clothing': Icons.checkroom_outlined,
+    'Paintings': Icons.palette_outlined,
+    'Sculptures': Icons.account_balance_outlined,
+    'Handicrafts': Icons.handyman_outlined,
+    'Architecture': Icons.temple_hindu_outlined,
   };
 
   @override
@@ -80,16 +82,34 @@ class HomeScreen extends StatelessWidget {
                   const PicoraLogo(size: 34),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'picora',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppSpacing.isCompact(context) ? 20 : 22,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
-                        color: context.inkPrimary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'PICORA',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppSpacing.isCompact(context) ? 18 : 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                            height: 1.0,
+                            color: context.inkPrimary,
+                          ),
+                        ),
+                        Text(
+                          AppConstants.appSubtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                            color: context.accentColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -348,10 +368,9 @@ class HomeScreen extends StatelessWidget {
               delay: const Duration(milliseconds: 80),
               child: FeaturedCarousel(
                 photos: featured,
-                onPhotoTap: (index) => AppRouter.openPhotoDetail(
+                onPhotoTap: (index) => AppRouter.openPlaceDetail(
                   context,
-                  photoIds: featured.map((p) => p.id).toList(),
-                  initialIndex: index,
+                  featured[index].id,
                 ),
                 onFavoriteTap: (photo) => ctrl.toggleFavorite(photo.id),
               ),
@@ -380,10 +399,9 @@ class HomeScreen extends StatelessWidget {
               delay: const Duration(milliseconds: 110),
               child: PopularPlacesStrip(
                 photos: popularPlaces,
-                onPhotoTap: (index) => AppRouter.openPhotoDetail(
+                onPhotoTap: (index) => AppRouter.openPlaceDetail(
                   context,
-                  photoIds: popularPlaces.map((p) => p.id).toList(),
-                  initialIndex: index,
+                  popularPlaces[index].id,
                 ),
                 onFavoriteTap: (photo) => ctrl.toggleFavorite(photo.id),
               ),
@@ -469,10 +487,9 @@ class HomeScreen extends StatelessWidget {
                   child: PhotoMasonryCard(
                     photo: photo,
                     compact: ctrl.compactGrid,
-                    onTap: () => AppRouter.openPhotoDetail(
+                    onTap: () => AppRouter.openPlaceDetail(
                       context,
-                      photoIds: recommended.map((p) => p.id).toList(),
-                      initialIndex: index,
+                      photo.id,
                     ),
                     onFavoriteTap: () => ctrl.toggleFavorite(photo.id),
                   ),

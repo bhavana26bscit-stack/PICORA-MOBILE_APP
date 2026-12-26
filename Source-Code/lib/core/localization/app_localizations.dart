@@ -71,13 +71,14 @@ class AppLocalizations {
 
   // --- Global & Navigation ---
   String get tagline => _pick(
-        'Curate light. Keep every moment.',
-        'ஒளியைத் தேர்ந்தெடுக்கவும். ஒவ்வொரு தருணத்தையும் பாதுகாக்கவும்.',
-        'रोशनी संजोएं। हर पल को सहेजें।',
+        'Explore traditions. Preserve living heritage.',
+        'மரபுகளை ஆராயுங்கள். உயிர்ப்புள்ள பாரம்பரியத்தைப் பாதுகாக்கவும்.',
+        'परंपराओं को जानें। जीवंत विरासत को सहेजें।',
       );
   String get navHome => _pick('Home', 'முகப்பு', 'होम');
   String get navExplore => _pick('Explore', 'ஆராய்க', 'खोजें');
-  String get navMap => _pick('Map', 'வரைபடம்', 'मैप');
+  String get navGallery => _pick('Gallery', 'தொகுப்பு', 'गैलरी');
+  String get navMap => navGallery;
   String get navSaved => _pick('Saved', 'சேமித்தவை', 'सहेजे गए');
   String get navProfile => _pick('Profile', 'சுயவிவரம்', 'प्रोफ़ाइल');
 
@@ -103,9 +104,9 @@ class AppLocalizations {
   // --- Auth (Login & Sign Up) ---
   String get welcomeBack => _pick('Welcome back', 'மீண்டும் வருக', 'वापसी पर स्वागत है');
   String get loginSubtitle => _pick(
-        'Log in to access your Picora visual journal.',
-        'உங்கள் பிகோரா காட்சி நாட்குறிப்பை அணுக உள்நுழையவும்.',
-        'अपनी पिकोरा विज़ुअल डायरी खोलने के लिए लॉग इन करें।',
+        'Log in to explore PICORA – Culture & Heritage.',
+        'பிகோரா – பண்பாடு & பாரம்பரியத்தை ஆராய உள்நுழையவும்.',
+        'पिकोरा – संस्कृति और विरासत जानने के लिए लॉग इन करें।',
       );
   String get logIn => _pick('Log In', 'உள்நுழைக', 'लॉग इन');
   String get signUp => _pick('Sign Up', 'பதிவு செய்க', 'साइन अप');
@@ -149,9 +150,9 @@ class AppLocalizations {
   String get createAccountBtn =>
       _pick('Create Account', 'கணக்கை உருவாக்கு', 'खाता बनाएं');
   String get signupSubtitle => _pick(
-        'Join Picora and start curating your private photo journal.',
-        'பிகோராவில் இணைந்து உங்கள் தனிப்பட்ட புகைப்படத் தொகுப்பை உருவாக்குங்கள்.',
-        'पिकोरा से जुड़ें और अपनी निजी फ़ोटो डायरी बनाना शुरू करें।',
+        'Join PICORA – Culture & Heritage to study and bookmark living traditions.',
+        'பாரம்பரியக் கலைகளையும் வரலாற்றையும் சேமித்து கற்க பிகோராவில் இணையுங்கள்.',
+        'परंपराओं और विरासत का अध्ययन व संग्रह करने के लिए पिकोरा से जुड़ें।',
       );
   String get backToLogin =>
       _pick('Back to Log In', 'உள்நுழைவுக்குத் திரும்பு', 'लॉग इन पर वापस जाएं');
@@ -218,12 +219,14 @@ class AppLocalizations {
   // --- Categories ---
   String categoryLabel(String key) => switch (key) {
         'All' => _pick('All', 'அனைத்தும்', 'सभी'),
+        'Dance' => _pick('Dance', 'நடனம்', 'नृत्य'),
+        'Music' => _pick('Music', 'இசை', 'संगीत'),
+        'Festivals' => _pick('Festivals', 'திருவிழாக்கள்', 'त्योहार'),
+        'Clothing' => _pick('Clothing', 'உடைகள்', 'वस्त्र'),
+        'Paintings' => _pick('Paintings', 'ஓவியங்கள்', 'चित्रकला'),
+        'Sculptures' => _pick('Sculptures', 'சிற்பங்கள்', 'मूर्तिकला'),
+        'Handicrafts' => _pick('Handicrafts', 'கைவினைப் பொருட்கள்', 'हस्तशिल्प'),
         'Architecture' => _pick('Architecture', 'கட்டிடக்கலை', 'वास्तुकला'),
-        'Coast' => _pick('Coast', 'கடற்கரை', 'तट'),
-        'Street' => _pick('Street', 'தெரு', 'सड़क'),
-        'Still Life' => _pick('Still Life', 'அமைதி காட்சி', 'स्थिर जीवन'),
-        'Landscape' => _pick('Landscape', 'இயற்கை காட்சி', 'प्राकृतिक दृश्य'),
-        'Interiors' => _pick('Interiors', 'உள்வடிவமைப்பு', 'आंतरिक सज्जा'),
         _ => key,
       };
 
@@ -236,126 +239,135 @@ class AppLocalizations {
   }
 
   String get homeHeroTitle => _pick(
-        'Your visual journal',
-        'உங்கள் காட்சி நாட்குறிப்பு',
-        'आपकी विज़ुअल डायरी',
+        'Culture & Heritage Archive',
+        'பண்பாடு & பாரம்பரியக் காப்பகம்',
+        'संस्कृति और विरासत संग्रह',
       );
   String get homeHeroSubtitle => _pick(
-        'Discover inspiring destinations, quiet streets, and curated stories.',
-        'அழகிய இடங்கள், அமைதியான தெருக்கள் மற்றும் சிறந்த கதைகளைக் கண்டறியுங்கள்.',
-        'प्रेरणादायक स्थान, शांत गलियां और चुनिंदा कहानियां खोजें।',
+        'Study classical arts, sacred architecture, festivals, and timeless traditions.',
+        'பாரம்பரியக் கலைகள், கோவில் கட்டிடக்கலை, திருவிழாக்கள் மற்றும் வரலாற்றை அறிக.',
+        'शास्त्रीय कला, ऐतिहासिक वास्तुकला, त्योहार और परंपराओं का अध्ययन करें।',
       );
   String get homeSearchHint => _pick(
-        'Search destinations, places, stories…',
-        'இடங்கள், கதைகளைத் தேடுங்கள்…',
-        'स्थान, शहर, कहानियां खोजें…',
+        'Search dances, temples, crafts, eras…',
+        'நடனம், கோவில்கள், கலைகளைத் தேடுங்கள்…',
+        'नृत्य, मंदिर, कला, परंपराएं खोजें…',
       );
-  String get categories => _pick('Categories', 'வகைகள்', 'श्रेणियाँ');
+  String get categories => _pick('Cultural Categories', 'பண்பாட்டு வகைகள்', 'सांस्कृतिक श्रेणियाँ');
   String get featuredDestinations =>
-      _pick('Featured Destinations', 'சிறப்பு இடங்கள்', 'प्रमुख गंतव्य');
+      _pick('Featured Heritage', 'சிறப்பு பாரம்பரியம்', 'प्रमुख विरासत');
   String get popularPlaces =>
-      _pick('Popular Places', 'பிரபல இடங்கள்', 'लोकप्रिय स्थान');
-  String get viewMap => _pick('View Map', 'வரைபடம் பார்', 'मैप देखें');
+      _pick('Traditional Art Highlights', 'பாரம்பரியக் கலைத் துளிகள்', 'पारंपरिक कला झलक');
+  String get viewMap => _pick('Open Gallery', 'தொகுப்பைத் திற', 'गैलरी खोलें');
+  String get openGallery => viewMap;
   String get recommendedForYou =>
-      _pick('Recommended for You', 'உங்களுக்கான பரிந்துரைகள்', 'आपके लिए सुझाव');
+      _pick('Educational Reading & Exhibits', 'கல்விக் கண்காட்சி', 'शैक्षिक प्रदर्शनी');
   String curatedCount(int n) => _pick(
-        '$n curated',
-        '$n தேர்வுகள்',
-        '$n चयनित',
+        '$n exhibits',
+        '$n காட்சிகள்',
+        '$n प्रदर्शनी',
       );
 
   // --- Explore ---
   String get exploreEyebrow =>
-      _pick('EXPLORE ARCHIVE', 'தொகுப்பை ஆராய்க', 'संग्रह खोजें');
+      _pick('CULTURAL ARCHIVE', 'பண்பாட்டுக் காப்பகம்', 'सांस्कृतिक संग्रह');
   String get exploreTitle => _pick('Explore', 'ஆராய்க', 'खोजें');
   String get exploreSubtitle => _pick(
-        'Discover inspiring destinations, hidden lanes, and light notes.',
-        'புதிய இடங்கள், மறைந்திருக்கும் தெருக்கள் மற்றும் ஒளி குறிப்புகளைக் கண்டறியுங்கள்.',
-        'प्रेरणादायक गंतव्य, छिपी गलियां और रोशनी की कहानियां खोजें।',
+        'Discover traditional dance, music, festivals, textiles, paintings, sculptures, crafts, and ancient architecture.',
+        'பாரம்பரிய நடனம், இசை, திருவிழாக்கள், உடைகள், ஓவியங்கள், சிற்பங்கள் மற்றும் கட்டிடக்கலையை ஆராயுங்கள்.',
+        'पारंपरिक नृत्य, संगीत, त्योहार, वस्त्र, चित्रकला, मूर्तिकला, हस्तशिल्प और प्राचीन वास्तुकला खोजें।',
       );
   String get exploreSearchHint => _pick(
-        'Search destinations, cities, moods…',
-        'இடங்கள், நகரங்களைத் தேடுங்கள்…',
-        'गंतव्य, शहर, मूड खोजें…',
+        'Search arts, monuments, origins…',
+        'கலைகள், நினைவுச்சின்னங்களைத் தேடுங்கள்…',
+        'कला, स्मारक, उत्पत्ति खोजें…',
       );
   String get destinationsAndPlaces =>
-      _pick('Destinations & Places', 'இடங்கள் மற்றும் பகுதிகள்', 'गंतव्य और स्थान');
+      _pick('Cultural Disciplines & Works', 'பண்பாட்டுக் கலைகள் & படைப்புகள்', 'सांस्कृतिक कलाएँ और कृतियाँ');
   String destinationsFound(int n) => _pick(
-        '$n destinations found',
-        '$n இடங்கள் கிடைத்தன',
-        '$n स्थान मिले',
+        '$n heritage entries',
+        '$n பாரம்பரியப் பதிவுகள்',
+        '$n विरासत प्रविष्टियाँ',
       );
-  String get sortTopRated => _pick('Top Rated', 'சிறந்த மதிப்பீடு', 'शीर्ष रेटेड');
+  String get sortTopRated => _pick('Significance', 'முக்கியத்துவம்', 'महत्व');
   String get sortNewest => _pick('Newest', 'புதியவை', 'नवीनतम');
-  String get sortName => _pick('Name (A–Z)', 'பெயர் (A–Z)', 'नाम (A–Z)');
-  String get trending => _pick('Trending:', 'பிரபலம்:', 'ट्रेंडिंग:');
-  String get colorTone => _pick('Color Tone', 'நிறத் தொனி', 'रंग टोन');
-  String get moodAndLight => _pick('Mood & Light', 'மனநிலை & ஒளி', 'मूड और रोशनी');
+  String get sortName => _pick('Title (A–Z)', 'பெயர் (A–Z)', 'शीर्षक (A–Z)');
+  String get trending => _pick('Topics:', 'தலைப்புகள்:', 'विषय:');
+  String get colorTone => _pick('Accent Tone', 'நிறத் தொனி', 'रंग टोन');
+  String get moodAndLight => _pick('Tradition & Era', 'மரபு & காலம்', 'परंपरा और काल');
   String get noMatchingDestinations => _pick(
-        'No matching destinations',
-        'பொருந்தும் இடங்கள் இல்லை',
-        'कोई मिलता-जुलता स्थान नहीं',
+        'No matching heritage entries',
+        'பொருந்தும் பதிவுகள் இல்லை',
+        'कोई मिलती-जुलती विरासत नहीं',
       );
   String get resetFilters => _pick('Reset filters', 'வடிகட்டிகளை மீட்டமை', 'फ़िल्टर रीसेट करें');
 
-  // --- Place Detail ---
-  String get bestTime => _pick('BEST TIME', 'சிறந்த நேரம்', 'सर्वोत्तम समय');
-  String get idealStay => _pick('IDEAL STAY', 'தங்கும் காலம்', 'उचित ठहराव');
-  String get lightWindow => _pick('LIGHT WINDOW', 'ஒளி நேரம்', 'रोशनी का समय');
-  String get atmosphere => _pick('ATMOSPHERE', 'சூழ்நிலை', 'माहौल');
+  // --- Heritage Detail ---
+  String get bestTime => _pick('ORIGIN', 'தோற்றம்', 'उत्पत्ति');
+  String get idealStay => _pick('ERA', 'காலம்', 'काल');
+  String get lightWindow => _pick('TRADITION', 'மரபு', 'परंपरा');
+  String get atmosphere => _pick('REGION', 'பகுதி', 'क्षेत्र');
   String get aboutThisPlace =>
-      _pick('About this Place', 'இந்த இடத்தைப் பற்றி', 'इस स्थान के बारे में');
-  String get highlights => _pick('Highlights', 'சிறப்பம்சங்கள்', 'मुख्य आकर्षण');
+      _pick('Historical Background', 'வரலாற்றுப் பின்னணி', 'ऐतिहासिक पृष्ठभूमि');
+  String get traditionsPractice =>
+      _pick('Traditions & Practice', 'மரபுகளும் நடைமுறைகளும்', 'परंपराएं और अभ्यास');
+  String get culturalSignificance =>
+      _pick('Cultural Significance', 'பண்பாட்டு முக்கியத்துவம்', 'सांस्कृतिक महत्व');
+  String get highlights => _pick('Key Heritage Highlights', 'முக்கியச் சிறப்பம்சங்கள்', 'प्रमुख विरासत बिंदु');
   String get photoTipAndGear =>
-      _pick('Photography Tip & Gear', 'புகைப்படக் குறிப்பு & கருவி', 'फ़ोटोग्राफ़ी टिप और कैमरा');
-  String get fullPhoto => _pick('Full Photo', 'முழுப் படம்', 'पूरी फ़ोटो');
-  String get editStudio => _pick('Edit Studio', 'எடிட் ஸ்டுடியோ', 'एडिट स्टूडियो');
+      _pick('Archival & Study Reference', 'ஆவணக் குறிப்பு & ஆய்வு', 'संग्रह और अध्ययन संदर्भ');
+  String get fullPhoto => _pick('Inspect Plate', 'படத்தை பெரிதாக்கு', 'पूर्ण चित्र देखें');
+  String get editStudio => _pick('Study Tone', 'நிற ஆய்வு', 'अध्ययन टोन');
   String get morePlacesToExplore =>
-      _pick('More Places to Explore', 'மேலும் பார்க்க வேண்டிய இடங்கள்', 'खोजने के लिए और स्थान');
+      _pick('Related Cultural Exhibits', 'தொடர்புடைய காட்சிகள்', 'संबंधित सांस्कृतिक कृतियाँ');
 
-  // --- Map ---
-  String get mapEyebrow => _pick('PHOTO ATLAS', 'புகைப்பட வரைபடம்', 'फ़ोटो एटलस');
-  String get mapTitle => _pick('Map', 'வரைபடம்', 'मैप');
-  String placesCount(int n) => _pick('$n places', '$n இடங்கள்', '$n स्थान');
-  String get mapClean => _pick('Clean', 'தெளிவானது', 'स्वच्छ');
-  String get mapStreet => _pick('Street', 'சாலை', 'सड़क');
-  String get mapDark => _pick('Dark', 'இருள்', 'डार्क');
+  // --- Culture Gallery ---
+  String get galleryEyebrow => _pick('CURATED PLATES', 'தேர்ந்தெடுக்கப்பட்ட காட்சிகள்', 'चयनित प्रदर्शनी');
+  String get galleryTitle => _pick('Culture Gallery', 'பண்பாட்டுத் தொகுப்பு', 'संस्कृति गैलरी');
+  String get mapEyebrow => galleryEyebrow;
+  String get mapTitle => galleryTitle;
+  String placesCount(int n) => _pick('$n plates', '$n படங்கள்', '$n चित्र');
+  String get galleryFilterAll => _pick('All', 'அனைத்தும்', 'सभी');
+  String get galleryReadMore => _pick('Read History & Significance', 'வரலாறு & முக்கியத்துவம் அறிக', 'इतिहास और महत्व पढ़ें');
+  String get mapClean => _pick('Cards', 'அட்டைகள்', 'कार्ड');
+  String get mapStreet => _pick('Plates', 'படங்கள்', 'चित्र');
+  String get mapDark => _pick('Index', 'பட்டியல்', 'सूची');
   String get zoomIn => _pick('Zoom in', 'பெரிதாக்கு', 'ज़ूम इन');
   String get zoomOut => _pick('Zoom out', 'சிறிதாக்கு', 'ज़ूम आउट');
   String get showAllDestinations =>
-      _pick('Show all destinations', 'அனைத்து இடங்களையும் காட்டு', 'सभी स्थान दिखाएं');
+      _pick('Show all exhibits', 'அனைத்து காட்சிகளையும் காட்டு', 'सभी प्रदर्शनी दिखाएं');
   String get currentLocation =>
-      _pick('Current location', 'தற்போதைய இடம்', 'वर्तमान स्थान');
+      _pick('Gallery info', 'தொகுப்பு தகவல்', 'गैलरी जानकारी');
 
   // --- Saved ---
-  String get savedEyebrow => _pick('YOUR LIBRARY', 'உங்கள் தொகுப்பு', 'आपकी लाइब्रेरी');
+  String get savedEyebrow => _pick('STUDY BOOKMARKS', 'கல்விப் புக்மார்க்குகள்', 'अध्ययन बुकमार्क');
   String get savedTitle => _pick('Saved', 'சேமித்தவை', 'सहेजे गए');
-  String get tabPlaces => _pick('Places', 'இடங்கள்', 'स्थान');
-  String get tabAlbums => _pick('Albums', 'ஆல்பங்கள்', 'एल्बम');
-  String get tabEdited => _pick('Edited', 'திருத்தியவை', 'संपादित');
+  String get tabPlaces => _pick('Heritage', 'பாரம்பரியம்', 'विरासत');
+  String get tabAlbums => _pick('Collections', 'தொகுப்புகள்', 'संग्रह');
+  String get tabEdited => _pick('Studied', 'ஆய்வு செய்தவை', 'अध्ययनित');
   String get bookmarkedPlaces =>
-      _pick('Bookmarked Places', 'குறிக்கப்பட்ட இடங்கள்', 'बुकमार्क किए गए स्थान');
+      _pick('Saved Cultural Works', 'சேமித்த பண்பாட்டுப் படைப்புகள்', 'सहेजी गई सांस्कृतिक कृतियाँ');
   String get noSavedPlaces =>
-      _pick('No saved places yet', 'இன்னும் இடங்கள் சேமிக்கப்படவில்லை', 'अभी कोई सहेजा गया स्थान नहीं');
+      _pick('No saved exhibits yet', 'இன்னும் படங்கள் சேமிக்கப்படவில்லை', 'अभी कोई सहेजी गई कृति नहीं');
   String get noSavedPlacesMsg => _pick(
-        'Tap the heart or bookmark icon on any destination in Home, Explore, or Map to keep it ready for your next journey.',
-        'உங்கள் அடுத்த பயணத்திற்கு இடங்களைச் சேமிக்க முகப்பு, ஆராய்க அல்லது வரைபடத்தில் இதயம்/புக்மார்க் பொத்தானை அழுத்தவும்.',
-        'अपनी अगली यात्रा के लिए किसी भी स्थान को सहेजने के लिए होम, खोजें या मैप पर हार्ट/बुकमार्क आइकन टैप करें।',
+        'Tap the heart or bookmark icon on any cultural photograph in Home, Explore, or Culture Gallery to save it for study.',
+        'பண்பாட்டுப் புகைப்படங்களைச் சேமிக்க முகப்பு, ஆராய்க அல்லது தொகுப்பில் இதயம்/புக்மார்க் பொத்தானை அழுத்தவும்.',
+        'अध्ययन के लिए किसी भी सांस्कृतिक फ़ोटो को सहेजने के लिए होम, खोजें या गैलरी में हार्ट/बुकमार्क टैप करें।',
       );
   String get exploreDestinations =>
-      _pick('Explore Destinations', 'இடங்களை ஆராய்க', 'स्थानों को खोजें');
+      _pick('Explore Heritage', 'பாரம்பரியத்தை ஆராய்க', 'विरासत खोजें');
   String get removeBookmark =>
       _pick('Remove bookmark', 'சேமித்ததிலிருந்து நீக்கு', 'बुकमार्क हटाएं');
   String savedPlacesSubtitle(int n) => n == 0
       ? _pick(
-          'Bookmark destinations you want to revisit',
-          'மீண்டும் செல்ல விரும்பும் இடங்களைச் சேமியுங்கள்',
-          'जिन स्थानों पर जाना चाहते हैं उन्हें सहेजें',
+          'Bookmark cultural photographs to revisit and study',
+          'மீண்டும் படிக்க விரும்பும் பண்பாட்டுப் படங்களைச் சேமியுங்கள்',
+          'पुनः पढ़ने और अध्ययन के लिए सांस्कृतिक फ़ोटो सहेजें',
         )
       : _pick(
-          '$n bookmarked ${n == 1 ? 'place' : 'places'} ready for your next trip',
-          'உங்கள் அடுத்த பயணத்திற்கு $n இடங்கள் சேமிக்கப்பட்டுள்ளன',
-          'आपकी अगली यात्रा के लिए $n स्थान सहेजे गए हैं',
+          '$n bookmarked cultural ${n == 1 ? 'exhibit' : 'exhibits'} in your archive',
+          'உங்கள் காப்பகத்தில் $n பண்பாட்டுப் படங்கள் சேமிக்கப்பட்டுள்ளன',
+          'आपके संग्रह में $n सांस्कृतिक कृतियाँ सहेजी गई हैं',
         );
 
   // --- Profile & Settings ---
@@ -477,7 +489,7 @@ class AppLocalizations {
   String get matchingCategories =>
       _pick('Categories', 'பொருந்தும் வகைகள்', 'मिलती श्रेणियाँ');
   String get matchingPlaces =>
-      _pick('Destinations & Places', 'இடங்கள் & பகுதிகள்', 'गंतव्य और स्थान');
+      _pick('Cultural Disciplines & Works', 'பண்பாட்டுக் கலைகள் & படைப்புகள்', 'सांस्कृतिक कलाएँ और कृतियाँ');
   String get matchingAlbums =>
       _pick('Collections', 'தொகுப்புகள்', 'कलेक्शन');
   String get noSearchResults =>
@@ -493,7 +505,7 @@ class AppLocalizations {
         '$n परिणाम',
       );
   String get trendingDestinations =>
-      _pick('Trending Destinations', 'பிரபலமான இடங்கள்', 'ट्रेंडिंग गंतव्य');
+      _pick('Featured Heritage Works', 'சிறப்புப் பாரம்பரியப் படைப்புகள்', 'प्रमुख विरासत कृतियाँ');
   String get clearSearch => _pick('Clear search', 'தேடலை அழி', 'खोज साफ़ करें');
   String matchedIn(String field) => switch (field) {
         'title' => _pick('Title', 'தலைப்பு', 'शीर्षक'),

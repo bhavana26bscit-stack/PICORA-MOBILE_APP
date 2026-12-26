@@ -21,7 +21,7 @@ class PicoraBottomNav extends StatelessWidget {
   static const List<_TabMeta> _tabs = [
     _TabMeta(label: 'Home', iconType: PicoraNavIconType.home),
     _TabMeta(label: 'Explore', iconType: PicoraNavIconType.explore),
-    _TabMeta(label: 'Map', iconType: PicoraNavIconType.map),
+    _TabMeta(label: 'Gallery', iconType: PicoraNavIconType.gallery),
     _TabMeta(label: 'Saved', iconType: PicoraNavIconType.saved),
     _TabMeta(label: 'Profile', iconType: PicoraNavIconType.profile),
   ];
@@ -32,7 +32,7 @@ class PicoraBottomNav extends StatelessWidget {
     final labels = [
       tr.navHome,
       tr.navExplore,
-      tr.navMap,
+      tr.navGallery,
       tr.navSaved,
       tr.navProfile,
     ];

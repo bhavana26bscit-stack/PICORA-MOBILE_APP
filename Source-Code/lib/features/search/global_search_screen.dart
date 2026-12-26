@@ -35,13 +35,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   _SearchScope _scope = _SearchScope.all;
 
   static const List<String> _popularQueries = [
-    'Santorini',
-    'Dolomites',
-    'Kyoto',
-    'Coast',
-    'Positano',
-    'Paris',
-    'Golden Hour',
+    'Bharatanatyam',
+    'Thanjavur',
+    'Nataraja',
+    'Taj Mahal',
+    'Ajanta',
+    'Sitar',
+    'Pongal',
   ];
 
   @override

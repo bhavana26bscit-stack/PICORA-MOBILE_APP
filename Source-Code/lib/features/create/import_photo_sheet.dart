@@ -43,16 +43,18 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
   String? _inlineError;
 
   static const _sampleAssets = [
-    'assets/images/photo_santorini_oia.jpg',
-    'assets/images/photo_dolomites_seceda.jpg',
-    'assets/images/photo_amalfi_positano.jpg',
-    'assets/images/photo_paris_seine.jpg',
-    'assets/images/photo_kyoto_rain.jpg',
-    'assets/images/photo_coastal_dusk.jpg',
-    'assets/images/photo_minimal_arch.jpg',
-    'assets/images/photo_street_golden.jpg',
-    'assets/images/photo_botanical_glass.jpg',
-    'assets/images/photo_vintage_camera.jpg',
+    'assets/images/culture_bharatanatyam.jpg',
+    'assets/images/culture_brihadeeswarar.jpg',
+    'assets/images/culture_nataraja.jpg',
+    'assets/images/culture_taj_mahal.jpg',
+    'assets/images/culture_kathakali.jpg',
+    'assets/images/culture_sitar.jpg',
+    'assets/images/culture_diwali.jpg',
+    'assets/images/culture_pongal.jpg',
+    'assets/images/culture_silk_saree.jpg',
+    'assets/images/culture_painting.jpg',
+    'assets/images/culture_ajanta.jpg',
+    'assets/images/culture_handicrafts.jpg',
   ];
 
   @override
@@ -102,7 +104,7 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
     ctrl.addPhoto(
       title: _titleCtrl.text.trim().isEmpty ? 'Untitled Frame' : _titleCtrl.text,
       caption: _captionCtrl.text,
-      location: _locCtrl.text.trim().isEmpty ? 'Lisbon, Portugal' : _locCtrl.text,
+      location: _locCtrl.text.trim().isEmpty ? 'Tamil Nadu, India' : _locCtrl.text,
       category: _category,
       tags: const ['Film Grain'],
       albumId: _selectedAlbumId,
@@ -269,7 +271,7 @@ class _ImportPhotoSheetBodyState extends State<_ImportPhotoSheetBody> {
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
               labelText: 'Location',
-              hintText: 'e.g. Chiado, Lisbon',
+              hintText: 'e.g. Thanjavur, Tamil Nadu',
             ),
           ),
           const SizedBox(height: 12),

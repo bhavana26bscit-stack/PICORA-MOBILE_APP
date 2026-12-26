@@ -14,8 +14,8 @@ class PicoraStorage {
 
   final SharedPreferences _prefs;
 
-  static const _kPhotos = 'picora_photos_v2';
-  static const _kAlbums = 'picora_albums_v2';
+  static const _kPhotos = 'picora_culture_photos_v1';
+  static const _kAlbums = 'picora_culture_albums_v1';
   static const _kProfile = 'picora_profile_v1';
   static const _kThemeMode = 'picora_theme_mode_v1';
   static const _kCompactGrid = 'picora_compact_grid_v1';
@@ -24,8 +24,8 @@ class PicoraStorage {
   static const _kAuthAccounts = 'picora_auth_accounts_v1';
   static const _kAuthSession = 'picora_auth_session_v1';
   static const _kProfilePrefix = 'picora_profile_account_';
-  static const _kFavoriteIds = 'picora_favorite_ids_v1';
-  static const _kFavoritesPrefix = 'picora_favorites_account_';
+  static const _kFavoriteIds = 'picora_culture_favorite_ids_v1';
+  static const _kFavoritesPrefix = 'picora_culture_favorites_account_';
   static const _kLanguageCode = 'picora_language_code_v1';
   static const _kNotifications = 'picora_notifications_v1';
   static const _kAutoSaveExif = 'picora_auto_save_exif_v1';
@@ -198,7 +198,8 @@ class PicoraStorage {
       _prefs.setBool(_kAnalyticsEnabled, value);
 
   List<String> loadRecentSearches() =>
-      _prefs.getStringList(_kRecentSearches) ?? ['Lisbon', 'Golden Hour', 'Leica'];
+      _prefs.getStringList(_kRecentSearches) ??
+      ['Bharatanatyam', 'Thanjavur', 'Nataraja'];
 
   Future<void> saveRecentSearches(List<String> items) =>
       _prefs.setStringList(_kRecentSearches, items);

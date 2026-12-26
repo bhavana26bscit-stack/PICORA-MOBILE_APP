@@ -19,25 +19,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const _slides = [
     _SlideData(
-      eyebrow: 'CURATE',
-      title: 'A quiet gallery\nfor your finest frames',
+      eyebrow: 'DISCOVER',
+      title: 'Explore living culture\nand ancient heritage',
       body:
-          'Organize architecture, travel, and daily light into living collections with zero clutter.',
-      image: 'assets/images/photo_minimal_arch.jpg',
+          'Browse classical dance, music, festivals, textiles, paintings, sculptures, handicrafts, and monuments.',
+      image: 'assets/images/culture_brihadeeswarar.jpg',
     ),
     _SlideData(
-      eyebrow: 'DEVELOP',
-      title: 'Timeless film color,\nnon-destructive forever',
+      eyebrow: 'LEARN',
+      title: 'Authentic stories behind\nevery heritage plate',
       body:
-          'Grade with analog-inspired presets, precision tone sliders, and instant press-to-compare.',
-      image: 'assets/images/photo_coastal_dusk.jpg',
+          'Read detailed historical backgrounds, origins, traditions, and cultural significance for every photograph.',
+      image: 'assets/images/culture_bharatanatyam.jpg',
     ),
     _SlideData(
-      eyebrow: 'ARCHIVE',
-      title: 'Every story and lens\nremembered offline',
+      eyebrow: 'PRESERVE',
+      title: 'Bookmark and study\noffline in 3 languages',
       body:
-          'Attach journal notes, locations, and EXIF metadata — saved privately right on your device.',
-      image: 'assets/images/photo_kyoto_rain.jpg',
+          'Save favorite cultural works and switch effortlessly between English, Tamil, and Hindi anytime.',
+      image: 'assets/images/culture_nataraja.jpg',
     ),
   ];
 

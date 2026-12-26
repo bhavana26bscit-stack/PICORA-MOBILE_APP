@@ -106,31 +106,39 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                             left: 14,
                             right: 14,
                             child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.royalBlue
-                                        .withValues(alpha: 0.92),
-                                    borderRadius: BorderRadius.circular(
-                                      AppSpacing.pillRadius,
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 5,
                                     ),
-                                  ),
-                                  child: Text(
-                                    photo.category.toUpperCase(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.9,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.royalBlue
+                                          .withValues(alpha: 0.92),
+                                      borderRadius: BorderRadius.circular(
+                                        AppSpacing.pillRadius,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      photo.category.toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.9,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                const Spacer(),
-                                Container(
+                                const SizedBox(width: 8),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 9,
                                     vertical: 5,
@@ -188,6 +196,8 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> {
                                     ),
                                   ),
                                 ],
+                                  ],
+                                ),
                               ],
                             ),
                           ),

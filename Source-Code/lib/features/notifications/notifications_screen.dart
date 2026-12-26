@@ -711,44 +711,53 @@ class _NotificationCard extends StatelessWidget {
                     if (item.actionLabel != null || unread) ...[
                       const SizedBox(height: 8),
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           if (item.actionLabel != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.surfaceColor,
-                                borderRadius: BorderRadius.circular(
-                                  AppSpacing.pillRadius,
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 3.5,
                                 ),
-                                border: Border.all(
-                                  color: context.accentColor
-                                      .withValues(alpha: 0.30),
+                                decoration: BoxDecoration(
+                                  color: context.surfaceColor,
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.pillRadius,
+                                  ),
+                                  border: Border.all(
+                                    color: context.accentColor
+                                        .withValues(alpha: 0.30),
+                                  ),
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    item.actionLabel!,
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        item.actionLabel!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: context.accentColor,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 12,
                                       color: context.accentColor,
                                     ),
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 12,
-                                    color: context.accentColor,
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          const Spacer(),
+                            )
+                          else
+                            const SizedBox.shrink(),
+                          const SizedBox(width: 8),
                           IconButton(
                             tooltip: context.tr.ntfRemovedMsg,
                             visualDensity: VisualDensity.compact,

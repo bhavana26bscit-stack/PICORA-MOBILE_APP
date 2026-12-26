@@ -80,73 +80,73 @@ class AppNotification {
     );
   }
 
-  /// Meaningful initial updates bundled for a realistic first-run experience.
+  /// Meaningful educational updates bundled for a realistic first-run experience.
   static List<AppNotification> initialSeed() {
     final now = DateTime.now();
     return [
       AppNotification(
-        id: 'ntf-santorini-dawn',
-        title: 'Featured Destination: Oia, Santorini',
+        id: 'ntf-ch-brihadeeswarar',
+        title: 'Featured Exhibit: Brihadeeswarar Temple',
         body:
-            'Aegean Blue Domes is now highlighted in your Home showcase with best-light photography notes for 07:15 AM.',
+            'Explore the 1010 CE Chola granite monument in Thanjavur with full Dravidian architectural context and historical notes.',
         createdAt: now.subtract(const Duration(minutes: 18)),
         category: NotificationCategory.discovery,
         isRead: false,
-        relatedPhotoId: 'ph-santorini-oia',
-        actionLabel: 'View place',
+        relatedPhotoId: 'ch-brihadeeswarar',
+        actionLabel: 'Study exhibit',
       ),
       AppNotification(
-        id: 'ntf-positano-light',
-        title: 'Golden Hour Alert · Positano',
+        id: 'ntf-ch-bharatanatyam',
+        title: 'Classical Heritage · Bharatanatyam',
         body:
-            'First Light over Positano is saved in your favourites. Check sunrise framing tips and lens settings before your next shoot.',
+            'Bharatanatyam Classical Dance is saved in your archive. Read about Natya Shastra origins, mudras, and temple traditions.',
         createdAt: now.subtract(const Duration(hours: 2, minutes: 10)),
         category: NotificationCategory.saved,
         isRead: false,
-        relatedPhotoId: 'ph-amalfi-positano',
+        relatedPhotoId: 'ch-bharatanatyam',
         actionLabel: 'Open guide',
       ),
       AppNotification(
-        id: 'ntf-map-kyoto',
-        title: 'New Map Pin Ready · Kyoto',
+        id: 'ntf-ch-nataraja',
+        title: 'New Plate Added · Chola Bronze',
         body:
-            'Lanterns After Rain is pinned on your interactive Photo Atlas with exact Gion coordinates and rain reflection tips.',
+            'Chola Bronze Nataraja is ready in the Culture Gallery with lost-wax casting history and iconographic symbolism.',
         createdAt: now.subtract(const Duration(hours: 5)),
         category: NotificationCategory.map,
         isRead: false,
-        relatedPhotoId: 'ph-kyoto-rain',
-        actionLabel: 'Inspect spot',
+        relatedPhotoId: 'ch-nataraja',
+        actionLabel: 'Inspect plate',
       ),
       AppNotification(
-        id: 'ntf-studio-tip',
-        title: 'Darkroom Studio Tip',
+        id: 'ntf-ch-ajanta',
+        title: 'Mural Heritage Spotlight',
         body:
-            'Try the Cine 800T preset with gentle vignette on evening street scenes for crisp shadows and glowing highlights.',
+            'Discover how mineral pigments preserved the 2nd-century BCE Ajanta Caves frescoes across two millennia.',
         createdAt: now.subtract(const Duration(days: 1, hours: 3)),
         category: NotificationCategory.studio,
         isRead: true,
-        relatedPhotoId: 'ph-street-golden',
-        actionLabel: 'Preview frame',
+        relatedPhotoId: 'ch-ajanta',
+        actionLabel: 'View murals',
       ),
       AppNotification(
         id: 'ntf-account-security',
-        title: 'Offline Archive Protected',
+        title: 'Offline Study Archive Protected',
         body:
-            'Your account credentials are secured locally with salted SHA-256 hashing and your saved places persist automatically.',
+            'Your account credentials are secured locally with salted SHA-256 hashing and your saved exhibits persist automatically.',
         createdAt: now.subtract(const Duration(days: 2)),
         category: NotificationCategory.account,
         isRead: true,
       ),
       AppNotification(
-        id: 'ntf-dolomites-added',
-        title: 'Alpine Collection Updated',
+        id: 'ntf-ch-taj',
+        title: 'Architecture Collection Updated',
         body:
-            'Seceda Wildflower Ridge has been added to High Places with full camera EXIF metadata and seasonal travel guidance.',
+            'Taj Mahal Monument has been added to Sacred Architecture with Mughal symmetry details and pietra dura craft notes.',
         createdAt: now.subtract(const Duration(days: 3, hours: 6)),
         category: NotificationCategory.discovery,
         isRead: true,
-        relatedPhotoId: 'ph-dolomites-seceda',
-        actionLabel: 'Explore ridge',
+        relatedPhotoId: 'ch-taj-mahal',
+        actionLabel: 'Explore monument',
       ),
     ];
   }

@@ -33,12 +33,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   static const Map<String, IconData> _categoryIcons = {
     'All': Icons.apps_rounded,
-    'Architecture': Icons.account_balance_outlined,
-    'Coast': Icons.waves_rounded,
-    'Street': Icons.directions_walk_rounded,
-    'Still Life': Icons.local_florist_outlined,
-    'Landscape': Icons.terrain_outlined,
-    'Interiors': Icons.chair_outlined,
+    'Dance': Icons.accessibility_new_rounded,
+    'Music': Icons.music_note_rounded,
+    'Festivals': Icons.celebration_outlined,
+    'Clothing': Icons.checkroom_outlined,
+    'Paintings': Icons.palette_outlined,
+    'Sculptures': Icons.account_balance_outlined,
+    'Handicrafts': Icons.handyman_outlined,
+    'Architecture': Icons.temple_hindu_outlined,
   };
 
   @override

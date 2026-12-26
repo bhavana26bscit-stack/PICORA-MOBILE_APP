@@ -174,24 +174,25 @@ void main() {
       );
       await restartedAfterClear.enterSessionForAccount(reg.account!);
       expect(restartedAfterClear.favoritePhotos, isEmpty);
-      restartedAfterClear.setFavorite('ph-kyoto-rain', true);
+      restartedAfterClear.setFavorite('ch-nataraja', true);
 
-      // Restart while logged in as Priya -> Kyoto stays saved
+      // Restart while logged in as Priya -> Nataraja stays saved
       final priyaRestart = PicoraController(storage: storage);
-      expect(priyaRestart.isFavorite('ph-kyoto-rain'), isTrue);
+      expect(priyaRestart.isFavorite('ch-nataraja'), isTrue);
       expect(priyaRestart.favoritePhotos.length, 1);
     });
   });
 
   group('PicoraController state & persistence', () {
-    test('sample gallery has 10 unique real destination photos with valid ratios', () {
+    test('sample gallery has 12 unique authentic cultural heritage photos with valid ratios', () {
       final photos = SampleGalleryData.initialPhotos();
-      expect(photos.length, 10);
+      expect(photos.length, 12);
       final paths = photos.map((p) => p.assetPath).toSet();
       expect(paths.length, photos.length); // zero repeated images!
       for (final p in photos) {
         expect(p.assetPath, isNotNull);
-        expect(p.aspectRatio, inInclusiveRange(0.65, 1.55));
+        expect(p.assetPath, contains('culture_'));
+        expect(p.aspectRatio, inInclusiveRange(0.60, 1.65));
       }
     });
 
@@ -224,10 +225,11 @@ void main() {
 
     test('filters library by search query and persists theme mode', () async {
       final ctrl = await _createController();
-      ctrl.setSearchQuery('Kyoto');
+      ctrl.setSearchQuery('Thanjavur');
       expect(ctrl.discoverFilteredPhotos, isNotEmpty);
       expect(
-        ctrl.discoverFilteredPhotos.every((p) => p.location.contains('Kyoto')),
+        ctrl.discoverFilteredPhotos
+            .every((p) => p.location.contains('Thanjavur')),
         isTrue,
       );
 
@@ -251,11 +253,14 @@ void main() {
       await tester.pumpWidget(PicoraApp(controller: ctrl));
       await tester.pump(const Duration(milliseconds: 900));
 
-      expect(find.text('picora'), findsOneWidget);
-      expect(find.text('Curate light. Keep every moment.'), findsOneWidget);
+      expect(find.text('PICORA'), findsOneWidget);
+      expect(
+        find.text('Explore traditions. Preserve living heritage.'),
+        findsOneWidget,
+      );
 
       // Tap splash screen to transition smoothly into login
-      await tester.tap(find.text('picora'));
+      await tester.tap(find.text('PICORA'));
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome back'), findsOneWidget);
@@ -309,7 +314,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
 
-      expect(find.text('Your visual journal'), findsOneWidget);
+      expect(find.text('Culture & Heritage Archive'), findsOneWidget);
       expect(ctrl.currentAccount!.email, LocalAuthService.demoEmail);
     });
 
@@ -409,13 +414,13 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Enter Picora'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Your visual journal'), findsOneWidget);
+      expect(find.text('Culture & Heritage Archive'), findsOneWidget);
       expect(ctrl.isSignedIn, isTrue);
       expect(ctrl.currentAccount!.email, 'maya@picora.app');
       expect(ctrl.profile.name, 'Maya Lin');
     });
 
-    testWidgets('navigates across Home, Explore, Map, Saved, and Profile tabs',
+    testWidgets('navigates across Home, Explore, Gallery, Saved, and Profile tabs',
         (tester) async {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1.0;
@@ -429,19 +434,19 @@ void main() {
       await tester.pumpWidget(PicoraApp(controller: ctrl));
       await tester.pumpAndSettle();
 
-      expect(find.text('Your visual journal'), findsOneWidget);
-      expect(find.text('Search destinations, places, stories…'), findsOneWidget);
-      expect(find.text('Categories'), findsOneWidget);
-      expect(find.text('Featured Destinations'), findsOneWidget);
-      expect(find.text('Popular Places'), findsOneWidget);
+      expect(find.text('Culture & Heritage Archive'), findsOneWidget);
+      expect(find.text('Search dances, temples, crafts, eras…'), findsOneWidget);
+      expect(find.text('Cultural Categories'), findsOneWidget);
+      expect(find.text('Featured Heritage'), findsOneWidget);
+      expect(find.text('Traditional Art Highlights'), findsOneWidget);
 
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
       await tester.pumpAndSettle();
-      expect(find.text('Recommended for You'), findsOneWidget);
+      expect(find.text('Educational Reading & Exhibits'), findsOneWidget);
 
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Explore'), findsWidgets);
-      expect(find.text('Map'), findsWidgets);
+      expect(find.text('Gallery'), findsWidgets);
       expect(find.text('Saved'), findsWidgets);
       expect(find.text('Profile'), findsOneWidget);
 
@@ -450,25 +455,23 @@ void main() {
         matching: find.text('Explore'),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
+      expect(find.text('CULTURAL ARCHIVE'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.text('Map'),
+        matching: find.text('Gallery'),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('PHOTO ATLAS'), findsOneWidget);
-      expect(find.byTooltip('Zoom in'), findsOneWidget);
-      expect(find.byTooltip('Zoom out'), findsOneWidget);
-      expect(find.byTooltip('Current location'), findsOneWidget);
-      expect(find.byTooltip('Show all destinations'), findsOneWidget);
+      expect(find.text('CURATED PLATES'), findsOneWidget);
+      expect(find.text('Culture Gallery'), findsOneWidget);
+      expect(find.text('12 plates'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
         matching: find.text('Saved'),
       ));
       await tester.pumpAndSettle();
-      expect(find.text('YOUR LIBRARY'), findsOneWidget);
+      expect(find.text('STUDY BOOKMARKS'), findsOneWidget);
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
@@ -531,7 +534,7 @@ void main() {
       expect(find.text('TA'), findsOneWidget);
       expect(find.text('முகப்பு'), findsOneWidget);
       expect(find.text('ஆராய்க'), findsOneWidget);
-      expect(find.text('வரைபடம்'), findsOneWidget);
+      expect(find.text('தொகுப்பு'), findsOneWidget);
       expect(find.text('சேமித்தவை'), findsWidgets);
       expect(find.text('சுயவிவரம்'), findsWidgets);
 
@@ -542,7 +545,7 @@ void main() {
       expect(find.text('HI'), findsOneWidget);
       expect(find.text('होम'), findsOneWidget);
       expect(find.text('खोजें'), findsOneWidget);
-      expect(find.text('मैप'), findsOneWidget);
+      expect(find.text('गैलरी'), findsOneWidget);
       expect(find.text('सहेजे गए'), findsWidgets);
       expect(find.text('प्रोफ़ाइल'), findsWidgets);
 
@@ -604,26 +607,26 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
-      expect(find.text('Destinations & Places'), findsOneWidget);
+      expect(find.text('CULTURAL ARCHIVE'), findsOneWidget);
+      expect(find.text('Cultural Disciplines & Works'), findsOneWidget);
 
-      // Search for Kyoto
+      // Search for Bharatanatyam
       await tester.enterText(
         find.byType(TextField).first,
-        'Kyoto',
+        'Bharatanatyam',
       );
       await tester.pumpAndSettle();
-      expect(find.text('1 destinations found'), findsOneWidget);
-      expect(find.text('Lanterns After Rain'), findsOneWidget);
+      expect(find.text('1 heritage entries'), findsOneWidget);
+      expect(find.text('Bharatanatyam Classical Dance'), findsOneWidget);
 
-      // Open detailed place information screen
-      await tester.tap(find.text('Lanterns After Rain'));
+      // Open detailed heritage education screen
+      await tester.tap(find.text('Bharatanatyam Classical Dance'));
       await tester.pumpAndSettle();
 
-      expect(find.text('About this Place'), findsOneWidget);
-      expect(find.text('Highlights'), findsOneWidget);
-      expect(find.text('Photography Tip & Gear'), findsOneWidget);
-      expect(find.text('Blue Hour'), findsOneWidget);
+      expect(find.text('Historical Background'), findsOneWidget);
+      expect(find.text('Traditions & Practice'), findsOneWidget);
+      expect(find.text('Key Heritage Highlights'), findsOneWidget);
+      expect(find.text('Cultural Significance'), findsOneWidget);
     });
 
     testWidgets('saved page supports unsave with undo, clear all, and empty state',
@@ -646,11 +649,11 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Bookmarked Places'), findsOneWidget);
+      expect(find.text('Saved Cultural Works'), findsOneWidget);
       final initialCount = ctrl.favoritePhotos.length;
       expect(initialCount, greaterThan(0));
 
-      // Unsave first place via bookmark icon and restore with Undo
+      // Unsave first exhibit via bookmark icon and restore with Undo
       await tester.tap(find.byTooltip('Remove bookmark').first);
       await tester.pumpAndSettle();
       expect(ctrl.favoritePhotos.length, initialCount - 1);
@@ -660,7 +663,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(ctrl.favoritePhotos.length, initialCount);
 
-      // Clear all saved places to reveal bespoke empty-state design
+      // Clear all saved exhibits to reveal bespoke empty-state design
       await tester.tap(find.text('Clear all'));
       await tester.pumpAndSettle();
       expect(find.text('Clear all saved places?'), findsOneWidget);
@@ -668,50 +671,52 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(ctrl.favoritePhotos, isEmpty);
-      expect(find.text('No saved places yet'), findsOneWidget);
-      expect(find.text('Explore Destinations'), findsOneWidget);
+      expect(find.text('No saved exhibits yet'), findsOneWidget);
+      expect(find.text('Explore Heritage'), findsOneWidget);
 
-      // Tapping Explore Destinations CTA navigates directly to Explore
-      await tester.tap(find.text('Explore Destinations'));
+      // Tapping Explore Heritage CTA navigates directly to Explore
+      await tester.tap(find.text('Explore Heritage'));
       await tester.pumpAndSettle();
-      expect(find.text('EXPLORE ARCHIVE'), findsOneWidget);
+      expect(find.text('CULTURAL ARCHIVE'), findsOneWidget);
     });
 
-    test('global search ranks destinations, categories, albums, and localized names', () {
+    test('global search ranks cultural works, categories, collections, and localized names', () {
       final photos = SampleGalleryData.initialPhotos();
       final albums = SampleGalleryData.initialAlbums();
 
-      final santorini = GlobalSearchService.search(
-        query: 'Santorini',
+      final thanjavur = GlobalSearchService.search(
+        query: 'Thanjavur',
         photos: photos,
         albums: albums,
         tr: const AppLocalizations('en'),
       );
-      expect(santorini.destinations, isNotEmpty);
-      expect(santorini.destinations.first.photo.location, contains('Santorini'));
-      expect(santorini.albums, isNotEmpty); // matches "Blue Horizons" subtitle
+      expect(thanjavur.destinations, isNotEmpty);
+      expect(
+        thanjavur.destinations.first.photo.location,
+        contains('Thanjavur'),
+      );
 
-      final coast = GlobalSearchService.search(
-        query: 'Coast',
+      final dance = GlobalSearchService.search(
+        query: 'Dance',
         photos: photos,
         albums: albums,
         tr: const AppLocalizations('en'),
       );
-      expect(coast.categories.any((c) => c.key == 'Coast'), isTrue);
-      expect(coast.destinations.length, greaterThanOrEqualTo(3));
+      expect(dance.categories.any((c) => c.key == 'Dance'), isTrue);
+      expect(dance.destinations.length, greaterThanOrEqualTo(2));
 
       // Cross-language search works in Tamil too
-      final tamilCoast = GlobalSearchService.search(
-        query: 'கடற்கரை',
+      final tamilDance = GlobalSearchService.search(
+        query: 'நடனம்',
         photos: photos,
         albums: albums,
         tr: const AppLocalizations('ta'),
       );
-      expect(tamilCoast.categories.any((c) => c.key == 'Coast'), isTrue);
-      expect(tamilCoast.destinations, isNotEmpty);
+      expect(tamilDance.categories.any((c) => c.key == 'Dance'), isTrue);
+      expect(tamilDance.destinations, isNotEmpty);
 
       final none = GlobalSearchService.search(
-        query: 'zzzznotaplace',
+        query: 'zzzznotanexhibit',
         photos: photos,
         albums: albums,
         tr: const AppLocalizations('en'),
@@ -734,34 +739,36 @@ void main() {
       await tester.pumpAndSettle();
 
       // Open Global Search from Home search bar
-      await tester.tap(find.text('Search destinations, places, stories…'));
+      await tester.tap(find.text('Search dances, temples, crafts, eras…'));
       await tester.pumpAndSettle();
 
       expect(find.text('Popular Searches'), findsOneWidget);
       expect(find.text('Browse Categories'), findsOneWidget);
-      expect(find.text('Trending Destinations'), findsOneWidget);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -350));
+      await tester.pumpAndSettle();
+      expect(find.text('Featured Heritage Works'), findsOneWidget);
 
-      // Search "Coast" to surface both category + destination matches
-      await tester.enterText(find.byType(TextField), 'Coast');
+      // Search "Dance" to surface both category + heritage matches
+      await tester.enterText(find.byType(TextField), 'Dance');
       await tester.pumpAndSettle();
 
       expect(find.text('Categories'), findsWidgets);
-      expect(find.text('Destinations & Places'), findsOneWidget);
-      expect(find.text('Aegean Blue Domes'), findsOneWidget);
+      expect(find.text('Cultural Disciplines & Works'), findsOneWidget);
+      expect(find.text('Bharatanatyam Classical Dance'), findsOneWidget);
 
       // Filter scope chip to Categories
       await tester.tap(find.textContaining('Categories ('));
       await tester.pumpAndSettle();
-      expect(find.text('Destinations & Places'), findsNothing);
+      expect(find.text('Cultural Disciplines & Works'), findsNothing);
 
-      // Switch back to All and open a destination detail page
+      // Switch back to All and open a heritage detail page
       await tester.tap(find.textContaining('All ('));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Aegean Blue Domes'));
+      await tester.tap(find.text('Bharatanatyam Classical Dance'));
       await tester.pumpAndSettle();
 
-      expect(find.text('About this Place'), findsOneWidget);
-      expect(find.text('Photography Tip & Gear'), findsOneWidget);
+      expect(find.text('Historical Background'), findsOneWidget);
+      expect(find.text('Cultural Significance'), findsOneWidget);
     });
 
     test('notifications persist read, delete, undo, and clear states', () async {
@@ -819,7 +826,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ACTIVITY & UPDATES'), findsOneWidget);
-      expect(find.text('Featured Destination: Oia, Santorini'), findsOneWidget);
+      expect(find.text('Featured Exhibit: Brihadeeswarar Temple'), findsOneWidget);
       expect(ctrl.unreadNotificationCount, greaterThan(0));
 
       // Mark all as read
@@ -1112,7 +1119,7 @@ void main() {
       expect(ctrl.albums.any((a) => a.title == 'Coastal Notes'), isTrue);
     });
 
-    testWidgets('Map respects disabled location setting with clear message',
+    testWidgets('Culture Gallery displays authentic plates and opens history details',
         (tester) async {
       tester.view.physicalSize = const Size(430, 932);
       tester.view.devicePixelRatio = 1.0;
@@ -1123,23 +1130,28 @@ void main() {
         signedIn: true,
         skipOnboarding: true,
       );
-      ctrl.setLocationEnabled(false);
 
       await tester.pumpWidget(PicoraApp(controller: ctrl));
       await tester.pumpAndSettle();
 
       await tester.tap(find.descendant(
         of: find.byType(PicoraBottomNav),
-        matching: find.text('Map'),
+        matching: find.text('Gallery'),
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Current location'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Location services are turned off in Settings.'),
-        findsOneWidget,
+      expect(find.text('Culture Gallery'), findsOneWidget);
+      expect(find.text('Bharatanatyam Classical Dance'), findsOneWidget);
+      expect(find.text('CULTURAL SIGNIFICANCE'), findsWidgets);
+
+      await tester.ensureVisible(
+        find.text('Read History & Significance').first,
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read History & Significance').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Historical Background'), findsOneWidget);
+      expect(find.text('Traditions & Practice'), findsOneWidget);
     });
   });
 }

@@ -52,7 +52,7 @@ void main() {
   for (final lang in ['en', 'ta', 'hi']) {
     final tr = AppLocalizations(lang);
 
-    group('Full QA pass ($lang)', () {
+    group('PICORA Culture & Heritage QA ($lang)', () {
       testWidgets('All 5 pages navigate and translate cleanly with zero overflow',
           (tester) async {
         tester.view.physicalSize = const Size(360, 800);
@@ -66,7 +66,7 @@ void main() {
         final labels = [
           tr.navHome,
           tr.navExplore,
-          tr.navMap,
+          tr.navGallery,
           tr.navSaved,
           tr.navProfile,
         ];
@@ -104,9 +104,9 @@ void main() {
     });
   }
 
-  testWidgets('Full QA end-to-end Map controls and style cycling',
+  testWidgets('Culture Gallery filters categories, switches view, and saves',
       (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
+    tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -116,25 +116,23 @@ void main() {
 
     await tester.tap(find.descendant(
       of: find.byType(PicoraBottomNav),
-      matching: find.text('Map'),
+      matching: find.text('Gallery'),
     ));
     await tester.pumpAndSettle();
 
-    // Tap Zoom in, Zoom out, Fit all, and Style toggle
-    await tester.tap(find.byTooltip('Zoom in'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Zoom out'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Show all destinations'));
-    await tester.pumpAndSettle();
+    expect(find.text('CURATED PLATES'), findsOneWidget);
+    expect(find.text('Culture Gallery'), findsOneWidget);
+    expect(find.text('12 plates'), findsOneWidget);
 
-    // Cycle map style chip (Clean -> Street -> Dark -> Clean)
-    expect(find.text('Clean'), findsOneWidget);
-    await tester.tap(find.text('Clean'));
+    // Filter to Dance category
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Dance'));
     await tester.pumpAndSettle();
-    expect(find.text('Street'), findsOneWidget);
-    await tester.tap(find.text('Street'));
+    expect(find.text('2 plates'), findsOneWidget);
+    expect(find.text('Bharatanatyam Classical Dance'), findsOneWidget);
+
+    // Toggle compact plate grid view
+    await tester.tap(find.byTooltip('Plates'));
     await tester.pumpAndSettle();
-    expect(find.text('Dark'), findsOneWidget);
+    expect(find.byTooltip('Cards'), findsOneWidget);
   });
 }
